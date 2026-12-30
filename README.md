@@ -13,7 +13,7 @@ Synthetic aperture radar ship localization is sensitive to the joint changes of 
 - `src/detector_baseline/train_yolo_ssdd.py` contains the detector-level reference training and test command.
 - `papers` contains the manuscript draft and nine white-background figures.
 - `results` contains the small CSV summaries used by the tables and plots.
-- `REPRODUCIBILITY.md` contains the checks removed from manuscript section 4.7.
+- `REPRODUCIBILITY.md` contains the reproducibility checks moved out of the manuscript.
 
 ## Quick start
 
@@ -35,3 +35,4 @@ Raw datasets, checkpoints and large tensor caches are deliberately excluded. Fro
 ## Journal positioning
 
 The full version is prepared toward IEEE TGRS. A shorter mechanism paper fits IEEE GRSL, while JSTARS is suitable after adding a complete detector chain and broader cross-dataset evaluation.
+
