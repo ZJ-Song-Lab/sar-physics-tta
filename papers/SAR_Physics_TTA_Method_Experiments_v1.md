@@ -179,7 +179,7 @@ The final calibrated prediction is their arithmetic mean
 \widehat b_{i,q,z}.
 \]
 
-The gain perturbations are counterfactual views rather than learned target-specific parameters. The method therefore requires no target annotation and no gradient update at deployment. The additional computation is \(25\) forward passes per proposal in the main configuration.
+The gain perturbations are counterfactual views rather than learned target-specific parameters. The method therefore requires no target annotation and no gradient update at deployment. The additional computation is \(25\) forward evaluations per proposal in the main configuration. Because the denominator depends on (q+z), these evaluations correspond to (13) distinct nominal shifts with repeated values retained for the symmetric ensemble.
 
 For analysis, we also evaluate the single centre view, the median ensemble, a minimum-dispersion centre, and a selected centre view. These variants are diagnostic controls and are not used to define the main method.
 
@@ -226,18 +226,28 @@ Table 2 compares the five inference rules over the ten seed-polarization pairs i
 
 | Split | Rule | AP50 | AP75 | AP50:95 |
 |---|---|---:|---:|---:|
-| new | Baseline | 93.14 | 56.50 | 53.37 |
+| new | Baseline (q=0,z=0) | 93.14 | 56.50 | 53.37 |
 | new | Mean | 93.02 | 53.26 | 52.14 |
 | new | Median | 92.88 | 56.12 | 53.26 |
-| blind | Baseline | 73.13 | 24.24 | 32.46 |
+| new | MinVar | 92.34 | 53.07 | 51.84 |
+| new | Center-select | 91.67 | 51.29 | 50.45 |
+| blind | Baseline (q=0,z=0) | 73.13 | 24.24 | 32.46 |
 | blind | Mean | 72.15 | 22.92 | 31.64 |
 | blind | Median | 73.64 | 25.05 | 32.72 |
-| external | Baseline | 69.35 | 5.64 | 22.53 |
+| blind | MinVar | 69.78 | 23.85 | 30.47 |
+| blind | Center-select | 67.23 | 21.55 | 28.66 |
+| external | Baseline (q=0,z=0) | 69.35 | 5.64 | 22.53 |
 | external | Mean | **70.78** | **6.67** | **23.64** |
-| rescaled | Baseline | 71.44 | 6.60 | 23.77 |
+| external | Median | 69.29 | 5.86 | 22.54 |
+| external | MinVar | 70.14 | 6.47 | 22.95 |
+| external | Center-select | 68.55 | 5.30 | 21.76 |
+| rescaled | Baseline (q=0,z=0) | 71.44 | 6.60 | 23.77 |
 | rescaled | Mean | **72.95** | **7.97** | **25.04** |
+| rescaled | Median | 71.39 | 6.89 | 23.90 |
+| rescaled | MinVar | 72.22 | 7.66 | 24.39 |
+| rescaled | Center-select | 70.36 | 6.14 | 22.88 |
 
-The mean ensemble improves both DSSDD proposal conditions. The gain is concentrated in the AP75 and AP50:95 terms, which indicates a change in continuous localization rather than a confidence-threshold effect. The median rule is more conservative on the two OSSDD development splits and remains close to the single-view baseline on DSSDD. The paired mean-minus-centre changes on `external` are +1.430 AP50, +1.035 AP75 and +1.108 AP50:95. The corresponding changes on `rescaled` are +1.505, +1.368 and +1.274 points. A percentile bootstrap over the ten seed-polarization pairs gives 95% intervals of [0.251, 1.986] for the external AP50:95 change and [0.476, 2.086] for the rescaled AP50:95 change. These intervals quantify variation across the evaluated protocol pairs and do not treat repeated image evaluations as independent scenes.
+The mean ensemble improves both DSSDD proposal conditions. The external improvements appear in AP50, AP75 and AP50:95 together, which is consistent with a change in continuous localization while confidence and candidate order remain fixed. The median rule is more conservative on the two OSSDD development splits and remains close to the single-view baseline on DSSDD. The paired mean-minus-centre changes on `external` are +1.430 AP50, +1.035 AP75 and +1.108 AP50:95. The corresponding changes on `rescaled` are +1.505, +1.368 and +1.274 points. A percentile bootstrap over the ten seed-polarization pairs gives 95% intervals of [0.251, 1.986] for the external AP50:95 change and [0.476, 2.086] for the rescaled AP50:95 change. These intervals quantify variation across the evaluated protocol pairs and do not treat repeated image evaluations as independent scenes.
 
 ### 4.4 View-count and perturbation-range ablation
 
