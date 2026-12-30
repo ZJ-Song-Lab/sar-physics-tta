@@ -194,7 +194,7 @@ Two residual heads were implemented as controlled extensions. The first computes
 The source fitting data contain the `cal`, `holdout` and `fresh` partitions of OSSDD, totaling 790 images. The development partitions contain 297 images in `new` and 600 images in `blind`. The external DSSDD evaluation contains 380 images and 1,203 horizontal ship boxes. `rescaled` uses the same 380 DSSDD images with a second fixed upstream proposal source. It is treated as a proposal-preprocessing condition rather than a second independent image set.
 Detector-level baselines are kept separate from these frozen-candidate refinement scores because their candidate generation, training labels and evaluation protocol differ.
 
-All experiments use five fixed seeds (\{3407,42,123,2026,827\}). VV and VH are averaged within each seed, followed by averaging over seeds. Candidate order, candidate confidence and the (0.05) refinement threshold remain fixed. The primary metrics are AP50, AP75 and AP50:95 for continuous box coordinates. The scorer also checks valid box bounds and confidence preservation. The completed reference runs contain 247,712 selected candidate instances and zero reference fallbacks. No evaluation label is read by the calibration procedure.
+All experiments use five fixed seeds (\{3407,42,123,2026,827\}). VV and VH are averaged within each seed, followed by averaging over seeds. Candidate order, candidate confidence and the (0.05) refinement threshold remain fixed. The primary metrics are AP50, AP75 and AP50:95 for continuous box coordinates. The scorer also checks valid box bounds and confidence preservation. The completed reference runs contain 247,712 selected candidate instances and zero reference fallbacks. During calibration inference, no evaluation label is read.
 
 ![Figure 4. Concrete SAR intermediate process](figures/fig4_sar_intermediate_process.png)
 
@@ -216,7 +216,7 @@ Table 1 reports the completed frozen-candidate comparison. Each entry is the mea
 | Consistency control | 58.74 / 55.04 | 32.70 / 39.80 | 5.32 / 21.58 | 6.18 / 22.66 |
 | Continuous-gain `nobin` | **59.95 / 55.60** | **32.68 / 39.59** | **5.26 / 21.89** | **6.11 / 23.20** |
 
-The table separates three effects. Source-input refinement has high in-domain localization accuracy but does not transfer to DSSDD. Scene and uniform reference controls transfer to DSSDD because they align the candidate and its background before refinement. The `nobin` control is used as the frozen network for the test-time reference experiment because it retains the continuous gain path without an additional integerization step.
+The table separates three effects. Source-input refinement has high in-domain localization accuracy but does not transfer to DSSDD. The DSSDD results of the scene and uniform reference controls are consistent with improved candidate–background alignment before refinement. The `nobin` control is used as the frozen network for the test-time reference experiment because it retains the continuous gain path without an additional integerization step.
 
 ### 4.3 Reference-conditioned test-time calibration
 
@@ -312,3 +312,18 @@ The crossed intervention table replaces the pixel amplitude and the background d
 ![Figure 8. Paired effects and stability](figures/fig8_paired_effects_stability.png)
 
 **Figure 8.** Paired AP50:95 changes across ten seed-polarization pairs and mean counterfactual-view dispersion. Boxplot whiskers use the default 1.5-IQR rule.
+
+
+### 4.7 Detector-level reference experiment
+
+To place the frozen-candidate study beside a complete detection pipeline, we trained a YOLO11s detector from scratch on a fixed SSDD subset. The split contains 1,160 training images, 232 validation images and 46 held-out test images with 172 ship instances in the test set. Training used 50 epochs, 640-pixel inputs, batch size 16, one NVIDIA RTX 3080 Ti and the Ultralytics 8.4.189 implementation. The detector has 9.41 million parameters and was evaluated once on the held-out test split after selecting the best validation checkpoint.
+
+| Detector reference | Precision | Recall | AP50 | AP50:95 |
+|---|---:|---:|---:|---:|
+| YOLO11s, scratch training | 85.57 | 79.32 | 87.66 | 47.70 |
+
+This run is a detector-level reference for the end-to-end pipeline. It is reported separately from Tables 1–2 because the frozen-candidate experiments keep proposal order and confidence fixed, whereas YOLO11s generates proposals and scores directly from the image. Published detector results from SARDet-100K, RSAR and SFS-Conv are retained as literature references until their official splits and evaluation protocols are reproduced under the same data definition.
+
+![Figure 9. Detector reference training and test process](figures/fig9_detector_reference.png)
+
+**Figure 9.** Server-side YOLO11s reference experiment. The panels show the 50-epoch training curves, the held-out SSDD test precision–recall curve, the test confusion matrix and predicted ship boxes on test images. The detector metrics in the table are computed from the same held-out test run.

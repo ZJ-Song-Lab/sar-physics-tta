@@ -1,0 +1,2 @@
+model,split,train_images,val_images,test_images,test_instances,epochs,imgsz,batch,precision,recall,AP50,AP50_95
+YOLO11s_scratch,SSDD,1160,232,46,172,50,640,16,0.8557298302,0.7931665524,0.8765758859,0.4770183823

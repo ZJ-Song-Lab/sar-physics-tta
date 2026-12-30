@@ -10,9 +10,10 @@ Synthetic aperture radar ship localization is sensitive to the joint changes of 
 
 - `src/pilot/phase19` contains the calibration, ablation and evaluation scripts.
 - `src/pilot/phase15` and `src/pilot/phase13` contain the minimal frozen-refiner dependencies.
-- `papers` contains the manuscript draft and eight white-background figures.
+- `src/detector_baseline/train_yolo_ssdd.py` contains the detector-level reference training and test command.
+- `papers` contains the manuscript draft and nine white-background figures.
 - `results` contains the small CSV summaries used by the tables and plots.
-- `REPRODUCIBILITY.md` contains the checks removed from the manuscript section 4.7.
+- `REPRODUCIBILITY.md` contains the checks removed from manuscript section 4.7.
 
 ## Quick start
 
@@ -23,7 +24,13 @@ $env:SAR_PROJECT_ROOT = 'D:\SAR-project-root'
 python tta_ablate.py
 ```
 
-Raw datasets, checkpoints and large tensor caches are deliberately excluded. The current manuscript reports frozen-candidate horizontal-box refinement. Detector-level baselines use a separate protocol and should be compared only after identical data splits, candidate generation and metrics are established.
+For the detector reference, install Ultralytics and run:
+
+```powershell
+python src/detector_baseline/train_yolo_ssdd.py --data path/to/ssdd.yaml
+```
+
+Raw datasets, checkpoints and large tensor caches are deliberately excluded. Frozen-candidate results and detector-level results use separate protocols. The detector reference is recorded in `results/detector_ssdd_protocol.md`.
 
 ## Journal positioning
 
