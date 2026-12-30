@@ -316,7 +316,7 @@ The crossed intervention table replaces the pixel amplitude and the background d
 
 ### 4.7 Detector-level reference experiment
 
-To place the frozen-candidate study beside a complete detection pipeline, we trained a YOLO11s detector from scratch on a fixed SSDD subset. The split contains 1,160 training images, 232 validation images and 46 held-out test images with 172 ship instances in the test set. Training used 50 epochs, 640-pixel inputs, batch size 16, one NVIDIA RTX 3080 Ti and the Ultralytics 8.4.189 implementation. The detector has 9.41 million parameters and was evaluated once on the held-out test split after selecting the best validation checkpoint.
+To place the frozen-candidate study beside a complete detection pipeline, we trained a YOLO11s detector from scratch on a fixed SSDD subset. The split contains 1,160 training images, 232 validation images and 46 held-out test images with 172 ship instances in the test set. Training used 50 epochs, 640-pixel inputs, batch size 16, one NVIDIA RTX 3080 Ti and the Ultralytics 8.4.189 implementation. The detector has 9.41 million parameters and was evaluated once on the held-out test split after selecting the best validation checkpoint. All table entries are percentage points.
 
 | Detector reference | Precision | Recall | AP50 | AP50:95 |
 |---|---:|---:|---:|---:|
