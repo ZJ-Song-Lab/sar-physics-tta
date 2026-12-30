@@ -1,0 +1,21 @@
+# local data and model artifacts
+profiles8/
+native9/
+external_cache/
+cache/
+runs/
+*.pt
+*.pth
+*.npz
+*.zip
+*.tif
+*.tiff
+*.jpg
+*.jpeg
+*.png
+# generated logs and Python caches
+__pycache__/
+*.log
+
+!papers/figures/
+!papers/figures/*.png

@@ -1,0 +1,8 @@
+numpy
+pandas
+scipy
+matplotlib
+tifffile
+Pillow
+torch
+torchvision

@@ -1,0 +1,30 @@
+# Physics-Constrained Reference-Conditioned Calibration for SAR Ship Box Refinement
+
+This repository contains the code, figures and verified result tables for the manuscript [Physics-Constrained Reference-Conditioned Test-Time Calibration for SAR Ship Box Refinement](papers/SAR_Physics_TTA_Method_Experiments_v1.md). The [abstract is here](papers/SAR_Physics_TTA_Method_Experiments_v1.md#abstract).
+
+## Abstract
+
+Synthetic aperture radar ship localization is sensitive to the joint changes of chip amplitude and background denominator introduced by sensor and preprocessing pipelines. We present a physics-constrained reference-conditioned test-time calibration module for horizontal ship-box refinement. A disjoint scene reference supplies a denominator for a common gain applied to both the proposal chip and its local ring background. A frozen eight-channel refiner evaluates controlled counterfactual views and averages the resulting boxes without target labels or gradient updates at deployment. Across five seeds and VV/VH inputs, the 25-view calibration changes AP50:95 from 22.528 to 23.636 on the DSSDD external condition and from 23.767 to 25.041 on the rescaled condition.
+
+## Repository layout
+
+- `src/pilot/phase19` contains the calibration, ablation and evaluation scripts.
+- `src/pilot/phase15` and `src/pilot/phase13` contain the minimal frozen-refiner dependencies.
+- `papers` contains the manuscript draft and eight white-background figures.
+- `results` contains the small CSV summaries used by the tables and plots.
+- `REPRODUCIBILITY.md` contains the checks removed from the manuscript section 4.7.
+
+## Quick start
+
+Create an environment with `requirements.txt`, place the exported project data under a project root, set `SAR_PROJECT_ROOT`, then run from `src/pilot/phase19`.
+
+```powershell
+$env:SAR_PROJECT_ROOT = 'D:\SAR-project-root'
+python tta_ablate.py
+```
+
+Raw datasets, checkpoints and large tensor caches are deliberately excluded. The current manuscript reports frozen-candidate horizontal-box refinement. Detector-level baselines use a separate protocol and should be compared only after identical data splits, candidate generation and metrics are established.
+
+## Journal positioning
+
+The full version is prepared toward IEEE TGRS. A shorter mechanism paper fits IEEE GRSL, while JSTARS is suitable after adding a complete detector chain and broader cross-dataset evaluation.
