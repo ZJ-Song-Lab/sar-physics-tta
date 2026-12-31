@@ -89,15 +89,15 @@ ax=fig.add_subplot(gs[1,1]); c,_,_=chip(vis,sel,32); ax.imshow(c,cmap='gray',vmi
 # refs panel
 ax=fig.add_subplot(gs[2,1]); overlay_scene(ax,vis,boxes,0,'C  scene reference bank',refs,title_fontsize=16); ax.set_xlim(max(0,cx-150),min(vis.shape[1],cx+150)); ax.set_ylim(min(vis.shape[0],cy+150),max(0,cy-150))
 # physical block
-ax=fig.add_subplot(gs[1:3,2]); ax.axis('off'); rounded(ax,.05,.72,.9,.18,'local background\nbᶜ = median ring',MINT,GREEN,15); rounded(ax,.05,.47,.9,.18,'scene denominator\ngᶜ = median(rⱼ)',MINT,GREEN,15); rounded(ax,.05,.22,.9,.18,'common gain\nγᶜ = aˢᶜ/[gᶜ exp(q+z)+ε]',PALE,'#BF9000',14); rounded(ax,.05,.0,.9,.15,'same γᶜ on chip + ring',PINK,ORANGE,15,weight='bold'); arrow(ax,(.5,.70),(.5,.66),GREEN); arrow(ax,(.5,.45),(.5,.41),GREEN); arrow(ax,(.5,.20),(.5,.16),ORANGE); ax.text(.5,.93,'D  physical intervention',ha='center',weight='bold',color='#000000',fontsize=16)
+ax=fig.add_subplot(gs[1:3,2]); ax.axis('off'); rounded(ax,.05,.72,.9,.18,'local background\nbᶜ = median ring',MINT,GREEN,15); rounded(ax,.05,.47,.9,.18,'scene denominator\ngᶜ = median(rⱼ)',MINT,GREEN,15); rounded(ax,.05,.22,.9,.18,'common gain\nγᶜ = aˢᶜ/[gᶜ exp(q+z)+ε]',PALE,'#BF9000',14); rounded(ax,.05,.04,.9,.13,'same γᶜ on chip + ring',PINK,ORANGE,15,weight='bold'); arrow(ax,(.5,.70),(.5,.66),GREEN); arrow(ax,(.5,.45),(.5,.41),GREEN); arrow(ax,(.5,.20),(.5,.17),ORANGE); ax.text(.5,.93,'D  physical intervention',ha='center',weight='bold',color='#000000',fontsize=16)
 # 5x5 lattice
 ax=fig.add_subplot(gs[1,3]); ax.set_aspect('equal'); ax.set_xlim(-.5,4.5); ax.set_ylim(-.5,4.5); ax.set_xticks(range(5),['−.4','−.2','0','.2','.4'],fontsize=13); ax.set_yticks(range(5),['−.8','−.4','0','.4','.8'],fontsize=13); ax.set_xlabel('q',labelpad=2,fontsize=13); ax.set_ylabel('z',labelpad=2,fontsize=13); ax.set_title('E  5×5 counterfactual lattice',fontsize=16,weight='bold')
 for ix in range(5):
   for iy in range(5):
     val=.25+.75*(1-abs(ix-2)/2)*(.7+.3*(1-abs(iy-2)/2)); ax.add_patch(Rectangle((ix-.45,iy-.45),.9,.9,facecolor=plt.cm.Blues(val),edgecolor='white',lw=1)); ax.text(ix,iy,f'{ix*5+iy+1}',ha='center',va='center',fontsize=12,color='white' if val>.58 else NAVY)
 # refiner and output
-ax=fig.add_subplot(gs[1,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.25,'Φ = [p, Δ, min, max, u] × V',LIGHT,TEAL,15,weight='bold'); rounded(ax,.06,.27,.88,.25,'fθ frozen\n8-channel encoder + box head',PINK,ORANGE,15,weight='bold'); arrow(ax,(.5,.6),(.5,.53),TEAL); ax.set_title('F  fixed refiner',fontsize=16,weight='bold')
-ax=fig.add_subplot(gs[2,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.24,'mean box = (1/25) Σ b̂(q,z)',MINT,GREEN,15,weight='bold'); rounded(ax,.06,.26,.88,.24,'confidence +\ncandidate order fixed',MINT,GREEN,14); ax.text(.5,.03,'No labels • no gradients',ha='center',color=RED,weight='bold',fontsize=13); arrow(ax,(.5,.60),(.5,.53),GREEN)
+ax=fig.add_subplot(gs[1,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.25,'Φ = [p, Δ, min, max, u] × V',LIGHT,TEAL,14,weight='bold'); rounded(ax,.06,.27,.88,.25,'fθ frozen\n8-channel encoder\n+ box head',PINK,ORANGE,14,weight='bold'); arrow(ax,(.5,.6),(.5,.53),TEAL); ax.set_title('F  fixed refiner',fontsize=16,weight='bold')
+ax=fig.add_subplot(gs[2,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.24,'mean box\n= (1/25) Σ b̂(q,z)',MINT,GREEN,14,weight='bold'); rounded(ax,.06,.26,.88,.24,'confidence +\ncandidate order fixed',MINT,GREEN,14); ax.text(.5,.03,'No labels • no gradients',ha='center',color=RED,weight='bold',fontsize=13); arrow(ax,(.5,.60),(.5,.53),GREEN)
 # arrows between blocks
 for a,b in [((.20,.69),(.26,.69)),((.39,.69),(.45,.69)),((.58,.69),(.64,.69)),((.77,.69),(.83,.69))]: arrow(fig.axes[0],a,b,NAVY)
 save(fig,'method_architecture_v2.png')
