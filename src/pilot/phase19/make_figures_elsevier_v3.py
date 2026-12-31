@@ -15,7 +15,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 DATA_ROOT = Path(os.environ.get('SAR_DATA_ROOT', r'D:/SAR datasetS'))
 FONT = 'Times New Roman'
 NAVY='#000000'; BLUE='#4F81BD'; TEAL='#2F75B5'; CYAN='#5B9BD5'; GREEN='#70AD47'; ORANGE='#ED7D31'; RED='#C00000'; PURPLE='#8064A2'; GRAY='#000000'; LIGHT='#F4F7FB'; MINT='#E9F4E4'; PALE='#FFF4D6'; PINK='#FCE4D6'
-plt.rcParams.update({'font.family': FONT, 'font.size': 11, 'axes.titlesize': 12, 'axes.labelsize': 11, 'figure.facecolor':'white', 'axes.facecolor':'white', 'savefig.facecolor':'white'})
+plt.rcParams.update({'font.family': FONT, 'font.size': 12, 'axes.titlesize': 14, 'axes.labelsize': 12, 'figure.facecolor':'white', 'axes.facecolor':'white', 'savefig.facecolor':'white'})
 
 
 def save(fig, name):
@@ -54,7 +54,7 @@ def scene_data(stem='000054'):
     return vis, vv, vh, np.asarray(boxes, dtype=float)
 
 
-def overlay_scene(ax, vis, boxes, selected=0, title=None, ref_centers=None):
+def overlay_scene(ax, vis, boxes, selected=0, title=None, ref_centers=None, title_fontsize=14):
     ax.imshow(vis, cmap='gray', vmin=0, vmax=1)
     for k,b in enumerate(boxes):
         col = RED if k == selected else '#69A7D8'
@@ -63,7 +63,7 @@ def overlay_scene(ax, vis, boxes, selected=0, title=None, ref_centers=None):
     if ref_centers:
         for x,y in ref_centers:
             ax.add_patch(Rectangle((x-6,y-6),12,12,fill=False,edgecolor=GREEN,linewidth=1.6))
-    if title: ax.set_title(title, fontsize=12, weight='bold')
+    if title: ax.set_title(title, fontsize=title_fontsize, weight='bold')
     ax.axis('off')
 
 
@@ -77,63 +77,63 @@ def chip(vis, box, pad=32):
 vis,vv,vh,boxes=scene_data('000054'); sel=boxes[0]; cx=(sel[0]+sel[2])/2; cy=(sel[1]+sel[3])/2
 refs=[(max(10,min(vis.shape[1]-10,cx-90)),max(10,min(vis.shape[0]-10,cy-80))), (max(10,min(vis.shape[1]-10,cx+85)),max(10,min(vis.shape[0]-10,cy-70))), (max(10,min(vis.shape[1]-10,cx-85)),max(10,min(vis.shape[0]-10,cy+75)))]
 fig=plt.figure(figsize=(16,9), facecolor='white'); gs=fig.add_gridspec(3,5,height_ratios=[.34,1.2,1.0], hspace=.32, wspace=.32)
-fig.text(.03,.965,'Physics-constrained reference-conditioned calibration',fontsize=15,weight='bold',color='#000000')
-fig.text(.03,.935,'A frozen ship-box refiner receives radiometrically coupled counterfactual views built from a disjoint SAR scene reference.',fontsize=11,color=GRAY)
+fig.text(.03,.965,'Physics-constrained reference-conditioned calibration',fontsize=20,weight='bold',color='#000000')
+fig.text(.03,.935,'A frozen ship-box refiner receives radiometrically coupled counterfactual views built from a disjoint SAR scene reference.',fontsize=14,color=GRAY)
 # top stage labels
 for i,(lab,col) in enumerate([('OBSERVE','#000000'),('REFERENCE','#000000'),('INTERVENE','#000000'),('REFINE','#000000'),('AGGREGATE','#000000')]):
-    fig.text(.06+i*.19,.885,lab,fontsize=11,weight='bold',color=col)
+    fig.text(.06+i*.19,.885,lab,fontsize=14,weight='bold',color=col)
 # scene panel
-ax=fig.add_subplot(gs[1:,0]); overlay_scene(ax,vis,boxes,0,'A  SAR scene\nVV/VH composite',refs); ax.text(.02,.02,'red: proposal\ngreen: disjoint refs',transform=ax.transAxes,color='white',fontsize=10,bbox=dict(facecolor='black',alpha=.55,pad=3))
+ax=fig.add_subplot(gs[1:,0]); overlay_scene(ax,vis,boxes,0,'A  SAR scene\nVV/VH composite',refs,title_fontsize=16); ax.text(.02,.02,'red: proposal\ngreen: disjoint refs',transform=ax.transAxes,color='white',fontsize=14,bbox=dict(facecolor='black',alpha=.55,pad=3))
 # chip panel
-ax=fig.add_subplot(gs[1,1]); c,_,_=chip(vis,sel,32); ax.imshow(c,cmap='gray',vmin=0,vmax=1); ax.add_patch(Rectangle((32-(sel[2]-sel[0])/2,32-(sel[3]-sel[1])/2),sel[2]-sel[0],sel[3]-sel[1],fill=False,edgecolor=RED,linewidth=2)); ax.add_patch(Rectangle((8,8),48,48,fill=False,edgecolor=GREEN,linestyle='--',linewidth=1.5)); ax.set_title('B  proposal chip + ring',weight='bold'); ax.axis('off')
+ax=fig.add_subplot(gs[1,1]); c,_,_=chip(vis,sel,32); ax.imshow(c,cmap='gray',vmin=0,vmax=1); ax.add_patch(Rectangle((32-(sel[2]-sel[0])/2,32-(sel[3]-sel[1])/2),sel[2]-sel[0],sel[3]-sel[1],fill=False,edgecolor=RED,linewidth=2)); ax.add_patch(Rectangle((8,8),48,48,fill=False,edgecolor=GREEN,linestyle='--',linewidth=1.5)); ax.set_title('B  proposal chip + ring',fontsize=16,weight='bold'); ax.axis('off')
 # refs panel
-ax=fig.add_subplot(gs[2,1]); overlay_scene(ax,vis,boxes,0,'C  scene reference bank',refs); ax.set_xlim(max(0,cx-150),min(vis.shape[1],cx+150)); ax.set_ylim(min(vis.shape[0],cy+150),max(0,cy-150))
+ax=fig.add_subplot(gs[2,1]); overlay_scene(ax,vis,boxes,0,'C  scene reference bank',refs,title_fontsize=16); ax.set_xlim(max(0,cx-150),min(vis.shape[1],cx+150)); ax.set_ylim(min(vis.shape[0],cy+150),max(0,cy-150))
 # physical block
-ax=fig.add_subplot(gs[1:3,2]); ax.axis('off'); rounded(ax,.05,.72,.9,.18,'local background  bᶜ = median ring',MINT,GREEN,12); rounded(ax,.05,.47,.9,.18,'scene denominator  gᶜ = median(rⱼ)',MINT,GREEN,12); rounded(ax,.05,.22,.9,.18,'common gain  γᶜ = aˢᶜ/[gᶜ exp(q+z)+ε]',PALE,'#BF9000',12); rounded(ax,.05,.0,.9,.15,'same γᶜ acts on chip and ring',PINK,ORANGE,12,weight='bold'); arrow(ax,(.5,.70),(.5,.66),GREEN); arrow(ax,(.5,.45),(.5,.41),GREEN); arrow(ax,(.5,.20),(.5,.16),ORANGE); ax.text(.5,.93,'D  physical intervention',ha='center',weight='bold',color='#000000')
+ax=fig.add_subplot(gs[1:3,2]); ax.axis('off'); rounded(ax,.05,.72,.9,.18,'local background\nbᶜ = median ring',MINT,GREEN,15); rounded(ax,.05,.47,.9,.18,'scene denominator\ngᶜ = median(rⱼ)',MINT,GREEN,15); rounded(ax,.05,.22,.9,.18,'common gain\nγᶜ = aˢᶜ/[gᶜ exp(q+z)+ε]',PALE,'#BF9000',14); rounded(ax,.05,.0,.9,.15,'same γᶜ on chip + ring',PINK,ORANGE,15,weight='bold'); arrow(ax,(.5,.70),(.5,.66),GREEN); arrow(ax,(.5,.45),(.5,.41),GREEN); arrow(ax,(.5,.20),(.5,.16),ORANGE); ax.text(.5,.93,'D  physical intervention',ha='center',weight='bold',color='#000000',fontsize=16)
 # 5x5 lattice
-ax=fig.add_subplot(gs[1,3]); ax.set_aspect('equal'); ax.set_xlim(-.5,4.5); ax.set_ylim(-.5,4.5); ax.set_xticks(range(5),['−.4','−.2','0','.2','.4'],fontsize=10); ax.set_yticks(range(5),['−.8','−.4','0','.4','.8'],fontsize=10); ax.set_xlabel('q',labelpad=2); ax.set_ylabel('z',labelpad=2); ax.set_title('E  5×5 counterfactual lattice',weight='bold')
+ax=fig.add_subplot(gs[1,3]); ax.set_aspect('equal'); ax.set_xlim(-.5,4.5); ax.set_ylim(-.5,4.5); ax.set_xticks(range(5),['−.4','−.2','0','.2','.4'],fontsize=13); ax.set_yticks(range(5),['−.8','−.4','0','.4','.8'],fontsize=13); ax.set_xlabel('q',labelpad=2,fontsize=13); ax.set_ylabel('z',labelpad=2,fontsize=13); ax.set_title('E  5×5 counterfactual lattice',fontsize=16,weight='bold')
 for ix in range(5):
   for iy in range(5):
-    val=.25+.75*(1-abs(ix-2)/2)*(.7+.3*(1-abs(iy-2)/2)); ax.add_patch(Rectangle((ix-.45,iy-.45),.9,.9,facecolor=plt.cm.Blues(val),edgecolor='white',lw=1)); ax.text(ix,iy,f'{ix*5+iy+1}',ha='center',va='center',fontsize=9,color='white' if val>.58 else NAVY)
+    val=.25+.75*(1-abs(ix-2)/2)*(.7+.3*(1-abs(iy-2)/2)); ax.add_patch(Rectangle((ix-.45,iy-.45),.9,.9,facecolor=plt.cm.Blues(val),edgecolor='white',lw=1)); ax.text(ix,iy,f'{ix*5+iy+1}',ha='center',va='center',fontsize=12,color='white' if val>.58 else NAVY)
 # refiner and output
-ax=fig.add_subplot(gs[1,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.25,'Φ = [p, Δ, min, max, u] × V',LIGHT,TEAL,12,weight='bold'); rounded(ax,.06,.27,.88,.25,'fθ frozen\n8-channel encoder + box head',PINK,ORANGE,12,weight='bold'); arrow(ax,(.5,.6),(.5,.53),TEAL); ax.set_title('F  fixed refiner',weight='bold')
-ax=fig.add_subplot(gs[2,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.24,'mean box = (1/25) Σ b̂(q,z)',MINT,GREEN,12,weight='bold'); rounded(ax,.06,.26,.88,.24,'confidence & candidate order fixed',MINT,GREEN,11.5); ax.text(.5,.03,'No labels • no gradients',ha='center',color=RED,weight='bold',fontsize=10); arrow(ax,(.5,.60),(.5,.53),GREEN)
+ax=fig.add_subplot(gs[1,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.25,'Φ = [p, Δ, min, max, u] × V',LIGHT,TEAL,15,weight='bold'); rounded(ax,.06,.27,.88,.25,'fθ frozen\n8-channel encoder + box head',PINK,ORANGE,15,weight='bold'); arrow(ax,(.5,.6),(.5,.53),TEAL); ax.set_title('F  fixed refiner',fontsize=16,weight='bold')
+ax=fig.add_subplot(gs[2,4]); ax.axis('off'); rounded(ax,.06,.62,.88,.24,'mean box = (1/25) Σ b̂(q,z)',MINT,GREEN,15,weight='bold'); rounded(ax,.06,.26,.88,.24,'confidence +\ncandidate order fixed',MINT,GREEN,14); ax.text(.5,.03,'No labels • no gradients',ha='center',color=RED,weight='bold',fontsize=13); arrow(ax,(.5,.60),(.5,.53),GREEN)
 # arrows between blocks
 for a,b in [((.20,.69),(.26,.69)),((.39,.69),(.45,.69)),((.58,.69),(.64,.69)),((.77,.69),(.83,.69))]: arrow(fig.axes[0],a,b,NAVY)
 save(fig,'method_architecture_v2.png')
 
 # 2. physics encoding as a vertical signal path + channel tensor
 fig=plt.figure(figsize=(16,8),facecolor='white'); gs=fig.add_gridspec(2,4,height_ratios=[1,1.05],hspace=.38,wspace=.28)
-fig.text(.03,.955,'From SAR amplitude to a gain-invariant localization tensor',fontsize=15,weight='bold',color='#000000')
-fig.text(.03,.925,'The same reference-conditioned gain is applied before the local contrast channels are formed.',fontsize=11,color=GRAY)
+fig.text(.03,.955,'From SAR amplitude to a gain-invariant localization tensor',fontsize=20,weight='bold',color='#000000')
+fig.text(.03,.925,'The same reference-conditioned gain is applied before the local contrast channels are formed.',fontsize=14,color=GRAY)
 # images top
 for j,(im,title) in enumerate([(np.log1p(np.maximum(vv,0)),'VV log-amplitude'),(np.log1p(np.maximum(vh,0)),'VH log-amplitude')]):
-  ax=fig.add_subplot(gs[0,j]); lo,hi=np.percentile(im,[1,99]); ax.imshow(np.clip((im-lo)/(hi-lo+1e-9),0,1),cmap='gray'); ax.set_title(title,weight='bold'); ax.axis('off')
-ax=fig.add_subplot(gs[0,2]); ax.axis('off'); rounded(ax,.05,.60,.9,.24,'Aᶜ = exp(max(pᶜ + 4.5, 0)) − 1',PALE,'#BF9000',12,weight='bold'); rounded(ax,.05,.20,.9,.24,'bᶜ = median(Aᶜ on ring)',MINT,GREEN,10); arrow(ax,(.5,.58),(.5,.46),ORANGE); ax.set_title('Radiometric decode',weight='bold')
-ax=fig.add_subplot(gs[0,3]); overlay_scene(ax,vis,boxes,0,'Reference statistics',refs); ax.set_xlim(max(0,cx-150),min(vis.shape[1],cx+150)); ax.set_ylim(min(vis.shape[0],cy+150),max(0,cy-150))
+  ax=fig.add_subplot(gs[0,j]); lo,hi=np.percentile(im,[1,99]); ax.imshow(np.clip((im-lo)/(hi-lo+1e-9),0,1),cmap='gray'); ax.set_title(title,fontsize=16,weight='bold'); ax.axis('off')
+ax=fig.add_subplot(gs[0,2]); ax.axis('off'); rounded(ax,.05,.60,.9,.24,'Aᶜ = exp(max(pᶜ + 4.5, 0)) − 1',PALE,'#BF9000',15,weight='bold'); rounded(ax,.05,.20,.9,.24,'bᶜ = median(Aᶜ on ring)',MINT,GREEN,13); arrow(ax,(.5,.58),(.5,.46),ORANGE); ax.set_title('Radiometric decode',fontsize=16,weight='bold')
+ax=fig.add_subplot(gs[0,3]); overlay_scene(ax,vis,boxes,0,'Reference statistics',refs,title_fontsize=16); ax.set_xlim(max(0,cx-150),min(vis.shape[1],cx+150)); ax.set_ylim(min(vis.shape[0],cy+150),max(0,cy-150))
 # bottom flow
 ax=fig.add_subplot(gs[1,:]); ax.set_xlim(0,16); ax.set_ylim(0,4.2); ax.axis('off')
 steps=[('1','gᶜ = median(rⱼ)','disjoint scene\nblocks',GREEN),('2','γᶜ = aˢᶜ/[gᶜeᵖ+ε]','q,z perturbation\nfor 25 views',TEAL),('3','Δᶜ = log(1+Aᶜγᶜ)\n− log(1+bᶜγᶜ)','ship–background\ncontrast',ORANGE),('4','Φ = [p−4.5, Δ,\nmin u, max u, u] × V','8-channel\ninput tensor',NAVY)]
 for i,(n,formula,desc,col) in enumerate(steps):
-  x=.2+i*4.0; rounded(ax,x,.95,3.25,2.25,f'{n}\n{formula}\n\n{desc}', '#F8FBFE' if i!=2 else PINK,col,12,weight='bold')
+  x=.2+i*4.0; rounded(ax,x,.95,3.25,2.25,f'{n}\n{formula}\n\n{desc}', '#F8FBFE' if i!=2 else PINK,col,15,weight='bold')
   if i<3: arrow(ax,(x+3.3,2.08),(x+3.9,2.08),NAVY,1.8)
 # tensor stripes
 for i,l in enumerate(['VV','VH','ΔVV','ΔVH','min u','max u','uVV','uVH']):
- x=.4+i*1.87; ax.add_patch(Rectangle((x,.25),1.45,.38,facecolor=plt.cm.Blues(.28+.065*i),edgecolor='white')); ax.text(x+.72,.44,l,ha='center',va='center',fontsize=10,color='white' if i<4 else NAVY,weight='bold')
-ax.text(8,.08,'polarization + contrast + validity mask',ha='center',fontsize=11,color=GRAY)
+ x=.4+i*1.87; ax.add_patch(Rectangle((x,.25),1.45,.38,facecolor=plt.cm.Blues(.28+.065*i),edgecolor='white')); ax.text(x+.72,.44,l,ha='center',va='center',fontsize=13,color='white' if i<4 else NAVY,weight='bold')
+ax.text(8,.08,'polarization + contrast + validity mask',ha='center',fontsize=14,color=GRAY)
 save(fig,'method_physics_encoding_v2.png')
 
 # 3. geometry and disjoint-reference guarantee
 fig=plt.figure(figsize=(16,8),facecolor='white'); gs=fig.add_gridspec(2,3,height_ratios=[1.15,.9],hspace=.36,wspace=.3)
-fig.text(.03,.955,'Disjoint reference geometry and proposal-local coordinate system',fontsize=15,weight='bold',color='#000000')
-fig.text(.03,.925,'The candidate support, local ring and scene reference blocks are separated before the gain is estimated.',fontsize=11,color=GRAY)
-ax=fig.add_subplot(gs[0,:2]); overlay_scene(ax,vis,boxes,0,'A  scene support and eligible reference blocks',refs); ax.set_xlim(0,vis.shape[1]); ax.set_ylim(vis.shape[0],0); ax.text(.02,.04,'red proposal support   dashed green ring   green squares eligible refs',transform=ax.transAxes,color='white',fontsize=10,bbox=dict(facecolor='black',alpha=.55,pad=4)); ax.set_xticks([]); ax.set_yticks([])
+fig.text(.03,.955,'Disjoint reference geometry and proposal-local coordinate system',fontsize=20,weight='bold',color='#000000')
+fig.text(.03,.925,'The candidate support, local ring and scene reference blocks are separated before the gain is estimated.',fontsize=14,color=GRAY)
+ax=fig.add_subplot(gs[0,:2]); overlay_scene(ax,vis,boxes,0,'A  scene support and eligible reference blocks',refs,title_fontsize=16); ax.set_xlim(0,vis.shape[1]); ax.set_ylim(vis.shape[0],0); ax.text(.02,.04,'red proposal support   dashed green ring   green squares eligible refs',transform=ax.transAxes,color='white',fontsize=14,bbox=dict(facecolor='black',alpha=.55,pad=4)); ax.set_xticks([]); ax.set_yticks([])
 # geometry diagram
-ax=fig.add_subplot(gs[0,2]); ax.set_xlim(0,10); ax.set_ylim(0,10); ax.axis('off'); ax.set_title('B  local geometry',weight='bold')
-ax.add_patch(Rectangle((3,3),4,3,fill=False,edgecolor=RED,linewidth=2)); ax.add_patch(Rectangle((2,2),6,5,fill=False,edgecolor=GREEN,linestyle='--',linewidth=2)); ax.add_patch(Circle((5,4.5),.12,color=RED)); ax.text(5,4.5,'mᵢ',ha='left',va='bottom',color=RED); ax.add_patch(Rectangle((.5,7.5),1,1,fill=False,edgecolor=GREEN,linewidth=1.8)); ax.text(1.65,8,'mⱼ',va='center',color=GREEN); arrow(ax,(1.6,8),(4.2,6.2),GREEN); ax.text(5,1,'|mⱼ−mᵢ| ≥ wᵢ + 4.25\non at least one axis',ha='center',color='#000000',weight='bold')
+ax=fig.add_subplot(gs[0,2]); ax.set_xlim(0,10); ax.set_ylim(0,10); ax.axis('off'); ax.set_title('B  local geometry',fontsize=16,weight='bold')
+ax.add_patch(Rectangle((3,3),4,3,fill=False,edgecolor=RED,linewidth=2)); ax.add_patch(Rectangle((2,2),6,5,fill=False,edgecolor=GREEN,linestyle='--',linewidth=2)); ax.add_patch(Circle((5,4.5),.12,color=RED)); ax.text(5,4.5,'mᵢ',ha='left',va='bottom',color=RED,fontsize=14); ax.add_patch(Rectangle((.5,7.5),1,1,fill=False,edgecolor=GREEN,linewidth=1.8)); ax.text(1.65,8,'mⱼ',va='center',color=GREEN,fontsize=14); arrow(ax,(1.6,8),(4.2,6.2),GREEN); ax.text(5,1,'|mⱼ−mᵢ| ≥ wᵢ + 4.25\non at least one axis',ha='center',color='#000000',weight='bold',fontsize=14)
 # bottom formula and transformations
 for i,(title,txt,col) in enumerate([('Proposal coordinates','dᵢ = (x₁,y₁,x₂,y₂,s)\n64×64 proposal frame',PALE),('Ring statistics','R(dᵢ) ∩ Vᵢ\nbᶜ = median(Aᶜ)',MINT),('Reference denominator','O(dᵢ) = eligible blocks\ngᶜ = median(rⱼ)',MINT)]):
- ax=fig.add_subplot(gs[1,i]); ax.axis('off'); rounded(ax,.05,.20,.9,.62,f'{title}\n\n{txt}',col,GREEN if i>0 else '#BF9000',10.5,weight='bold')
+ ax=fig.add_subplot(gs[1,i]); ax.axis('off'); rounded(ax,.05,.20,.9,.62,f'{title}\n\n{txt}',col,GREEN if i>0 else '#BF9000',14,weight='bold')
  if i<2: arrow(fig.axes[-1],(.93,.51),(1.03,.51),NAVY)
 save(fig,'method_geometry_v2.png')
 
