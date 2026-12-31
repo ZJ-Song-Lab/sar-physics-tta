@@ -1,6 +1,6 @@
 # Physics-Constrained Reference-Conditioned Calibration for SAR Ship Box Refinement
 
-This repository contains the code, figures and verified result tables for the manuscript [Physics-Constrained Reference-Conditioned Test-Time Calibration for SAR Ship Box Refinement](papers/SAR_Physics_TTA_Method_Experiments_v1.md). The [abstract is here](papers/SAR_Physics_TTA_Method_Experiments_v1.md#abstract).
+This repository contains the code, figures and verified result tables for the manuscript [Physics-Constrained Reference-Conditioned Test-Time Calibration for SAR Ship Box Refinement](papers/SAR_Physics_TTA_Method_Experiments_v1.md). The [abstract is here](papers/SAR_Physics_TTA_Method_Experiments_v1.md#abstract). The compiled [Elsevier CAS double-column manuscript](papers/elsevier_isprs/main.pdf) and its [LaTeX source](papers/elsevier_isprs/main.tex) are included.
 
 ## Abstract
 
@@ -11,7 +11,7 @@ Synthetic aperture radar ship localization is sensitive to the joint changes of 
 - `src/pilot/phase19` contains the calibration, ablation and evaluation scripts.
 - `src/pilot/phase15` and `src/pilot/phase13` contain the minimal frozen-refiner dependencies.
 - `src/detector_baseline/train_yolo_ssdd.py` contains the detector-level reference training and test command.
-- `papers` contains the manuscript draft and nine white-background figures.
+- `papers` contains the manuscript draft and 14 white-background figures.
 - `results` contains the small CSV summaries used by the tables and plots.
 - `REPRODUCIBILITY.md` contains the reproducibility checks moved out of the manuscript.
 
@@ -34,5 +34,5 @@ Raw datasets, checkpoints and large tensor caches are deliberately excluded. Fro
 
 ## Journal positioning
 
-The full version is prepared toward IEEE TGRS. A shorter mechanism paper fits IEEE GRSL, while JSTARS is suitable after adding a complete detector chain and broader cross-dataset evaluation.
+The manuscript is formatted for the Elsevier CAS double-column template and targeted to [ISPRS Journal of Photogrammetry and Remote Sensing](https://www.sciencedirect.com/journal/isprs-journal-of-photogrammetry-and-remote-sensing). Its scope includes SAR geometric and semantic information extraction and machine/deep learning for Earth observation. [Pattern Recognition](https://www.sciencedirect.com/journal/pattern-recognition) is a backup venue.
 
