@@ -72,7 +72,7 @@ The present method addresses a different stage of the pipeline. It treats the ca
 
 The upstream detector produces a candidate box \(d_i=(x_{1i},y_{1i},x_{2i},y_{2i},s_i)\) for a ship proposal. Coordinates are expressed in a \(64\times64\) proposal coordinate system and \(s_i\) is the detector confidence. A \(32\times32\) chip is sampled along the proposal geometry from the two available SAR amplitude channels. The refiner predicts a continuous box \(\hat b_i\) while keeping the upstream candidate order and confidence fixed.
 
-The central difficulty is that the chip amplitude and the background used to normalize it change together across sensors and preprocessing pipelines. A useful transformation should therefore remove a common radiometric factor while retaining local scattering contrast. We use a frozen refiner \(f_{\theta_s}\) for seed \(s\) and perform reference calibration at inference time without reading target labels.
+The central difficulty is that the chip amplitude and the background used to normalize it change together across sensors and preprocessing pipelines. A useful transformation should therefore remove a common radiometric factor while retaining local scattering contrast. Figure~\ref{fig:v2_01} summarizes the complete inference path from a SAR scene and proposal to the aggregated box. We use a frozen refiner \(f_{\theta_s}\) for seed \(s\) and perform reference calibration at inference time without reading target labels.
 
 \begin{figure*}
 \centering
@@ -111,7 +111,7 @@ where \(w_i=(x_{2i}-x_{1i},y_{2i}-y_{1i})\). Blocks with non-positive reference 
 g_i^{(c)}=\operatorname{median}_{j\in\mathcal O(d_i)}r_j^{(c)}.
 \]
 
-This construction avoids using a block that overlaps the target proposal. In the completed runs, the fallback to all positive blocks was zero for every evaluated proposal.
+This construction avoids using a block that overlaps the target proposal. Figure~\ref{fig:v2_03} depicts the proposal support, local ring and disjoint reference region in the SAR image coordinate frame. In the completed runs, the fallback to all positive blocks was zero for every evaluated proposal.
 
 \subsection{Radiometric counterfactual view generation}\label{radiometric-counterfactual-view-generation}
 
@@ -161,7 +161,7 @@ The encoded tensor is
 \right].
 \]
 
-The first two terms retain the two polarization amplitudes. The next two terms describe their background-relative deviations. The last three terms retain the range and the channel-wise bounded response. This representation uses the same transformation for the candidate and its reference background.
+The first two terms retain the two polarization amplitudes. The next two terms describe their background-relative deviations. The last three terms retain the range and the channel-wise bounded response. Figure~\ref{fig:v2_02} shows the resulting tensor construction. This representation uses the same transformation for the candidate and its reference background.
 
 \begin{figure*}
 \centering
@@ -248,13 +248,20 @@ Two residual heads were implemented as controlled extensions. The first computes
 
 The source fitting data contain the \texttt{cal}, \texttt{holdout} and \texttt{fresh} partitions of OSSDD, totaling 790 images. The development partitions contain 297 images in \texttt{new} and 600 images in \texttt{blind}. The external DSSDD evaluation contains 380 images and 1,203 horizontal ship boxes. \texttt{rescaled} uses the same 380 DSSDD images with a second fixed upstream proposal source. It is treated as a proposal-preprocessing condition rather than a second independent image set. Detector-level baselines are kept separate from these frozen-candidate refinement scores because their candidate generation, training labels and evaluation protocol differ.
 
-All experiments use five fixed seeds (\{3407, 42, 123, 2026, 827\}). VV and VH are averaged within each seed, followed by averaging over seeds. Candidate order, confidence and the 0.05 refinement threshold remain fixed. The primary metrics are AP50, AP75 and AP50:95 for continuous box coordinates. The scorer also checks valid box bounds and confidence preservation. The completed reference runs contain 247,712 selected candidate instances and zero reference fallbacks. During calibration inference, no evaluation label is read.
+All experiments use five fixed seeds (\{3407, 42, 123, 2026, 827\}). VV and VH are averaged within each seed, followed by averaging over seeds. Candidate order, confidence and the 0.05 refinement threshold remain fixed. The primary metrics are AP50, AP75 and AP50:95 for continuous box coordinates. The scorer also checks valid box bounds and confidence preservation. The completed reference runs contain 247,712 selected candidate instances and zero reference fallbacks. Figure~\ref{fig:v2_05} gives the image counts and fixed controls for the four refinement partitions. During calibration inference, no evaluation label is read.
 
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{exp_intermediate_pipeline_v2}
 \caption{Intermediate calibration process on DSSDD scene 000054. The panels show the source scene, proposal chip, disjoint reference blocks, VV/VH channels and the controlled gain-view family. The last three views are visual diagnostics and are not additional score runs.}
 \label{fig:v2_04}
+\end{figure*}
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{exp_dataset_protocol_v2}
+\caption{Dataset partitions and fixed evaluation protocol. The source fitting, development, external DSSDD and detector-reference subsets are separated from the proposal refinement protocol.}
+\label{fig:v2_05}
 \end{figure*}
 
 
@@ -317,7 +324,26 @@ rescaled & Center-select & 70.36 & 6.14 & 22.88 \\
 \end{tabular}}
 }
 
-The mean ensemble improves both DSSDD proposal conditions. The external improvements appear in AP50, AP75 and AP50:95 together, which is consistent with a change in continuous localization while confidence and candidate order remain fixed. The median rule is more conservative on the two OSSDD development splits and remains close to the single-view baseline on DSSDD. The paired mean-minus-centre changes on \texttt{external} are +1.430 AP50, +1.035 AP75 and +1.108 AP50:95. The corresponding changes on \texttt{rescaled} are +1.505, +1.368 and +1.274 points. A percentile bootstrap over the ten seed-polarization pairs gives 95\% intervals of {[}0.251, 1.986{]} for the external AP50:95 change and {[}0.476, 2.086{]} for the rescaled AP50:95 change. These intervals quantify variation across the evaluated protocol pairs and do not treat repeated image evaluations as independent scenes.
+Figure~\ref{fig:v2_07} visualizes the centre-view and 25-view scores. The mean ensemble improves both DSSDD proposal conditions. The external improvements appear in AP50, AP75 and AP50:95 together, which is consistent with a change in continuous localization while confidence and candidate order remain fixed. The median rule is more conservative on the two OSSDD development splits and remains close to the single-view baseline on DSSDD. The paired mean-minus-centre changes on \texttt{external} are +1.430 AP50, +1.035 AP75 and +1.108 AP50:95. The corresponding changes on \texttt{rescaled} are +1.505, +1.368 and +1.274 points. A percentile bootstrap over the ten seed-polarization pairs gives 95\% intervals of {[}0.251, 1.986{]} for the external AP50:95 change and {[}0.476, 2.086{]} for the rescaled AP50:95 change. These intervals quantify variation across the evaluated protocol pairs and do not treat repeated image evaluations as independent scenes.
+
+
+
+\subsection{Seed-wise stability and paired effects}\label{seed-wise-stability-and-paired-effects}
+The five fixed seeds are retained as paired evaluation units. Figure~\ref{fig:seed-stability-v3} connects the centre-view and 25-view scores after averaging VV and VH within each seed. On the external condition, the mean changes are +1.430 AP50, +1.035 AP75 and +1.108 AP50:95 points. On the rescaled condition, the changes are +1.505, +1.368 and +1.274 points. Four of the five seeds improve AP50:95 in each DSSDD condition. The seed-wise changes range from -0.747 to +3.266 on external and from -0.376 to +3.025 on rescaled. Figure~\ref{fig:pair-distribution-v3} reports the ten seed--polarization observations used by the paired summaries and bootstrap intervals.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{exp_seed_stability_v3}
+\caption{Seed-wise paired effects of reference-conditioned calibration. Each line connects the centre-view and 25-view score for one seed after averaging VV and VH.}
+\label{fig:seed-stability-v3}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{exp_pair_distribution_v3}
+\caption{Distributions over the ten completed seed--polarization pairs on the external and rescaled DSSDD proposal conditions.}
+\label{fig:pair-distribution-v3}
+\end{figure*}
 
 \subsection{View-count and perturbation-range ablation}\label{view-count-and-perturbation-range-ablation}
 
@@ -350,14 +376,7 @@ rescaled & cz5 & 5 & 5 & 25 & 72.948 & 7.965 & 25.041 \\
 \end{tabular}}
 }
 
-Three-view and nine-view ensembles recover most of the external improvement. The full 25-view lattice gives the largest DSSDD values, so it is retained for the main calibration analysis.
-
-\begin{figure*}
-\centering
-\includegraphics[width=\textwidth]{exp_dataset_protocol_v2}
-\caption{Dataset partitions and fixed evaluation protocol. The source fitting, development, external DSSDD and detector-reference subsets are separated from the proposal refinement protocol.}
-\label{fig:v2_05}
-\end{figure*}
+Figure~\ref{fig:v2_06} shows the response as the view lattice grows. Three-view and nine-view ensembles recover most of the external improvement. The full 25-view lattice gives the largest DSSDD values, so it is retained for the main calibration analysis.
 
 \begin{figure}
 \centering
@@ -374,6 +393,18 @@ Three-view and nine-view ensembles recover most of the external improvement. The
 \label{fig:v2_07}
 \end{figure}
 
+
+
+
+\subsection{Inference efficiency}\label{inference-efficiency}
+The view-count ablation also determines the cost--accuracy trade-off. Figure~\ref{fig:view-efficiency-v3} plots the completed external and rescaled AP50:95 values together with the gain per additional refiner evaluation. External AP50:95 increases from 22.528 at one view to 23.347, 23.433 and 23.636 at 3, 9 and 25 views. The rescaled condition increases from 23.767 to 24.675, 24.744 and 25.041. The largest marginal change occurs when moving from one to three views. The 25-view configuration retains the highest final score and is used for the main calibration analysis.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{exp_view_efficiency_v3}
+\caption{Accuracy and marginal gain as a function of counterfactual views per proposal on the external and rescaled DSSDD conditions.}
+\label{fig:view-efficiency-v3}
+\end{figure*}
 
 \subsection{Physical and boundary residual ablations}\label{physical-and-boundary-residual-ablations}
 
@@ -394,13 +425,13 @@ rescaled & -0.173 & +0.185 & +0.004 & +0.620 & -0.350 & +0.096 \\
 \end{tabular}}
 }
 
-All deltas are paired against the single-view baseline and are averaged over the same five seeds and two polarizations.
+All deltas are paired against the single-view baseline and are averaged over the same five seeds and two polarizations. Figure~\ref{fig:v2_10} reports these changes for the physical and boundary branches.
 
 \subsection{Quantization and sensor-intervention analysis}\label{quantization-and-sensor-intervention-analysis}
 
 The input precision analysis uses the same raw DSSDD images, fixed candidates and five seeds. The original 8-bit path, a floating-point path and a pre-normalization 8-bit path are evaluated with the same frozen refiner. For the original candidate source, AP50:95 is 21.587 for the original 8-bit path, 19.495 for the floating-point path and 18.918 for the pre-normalization 8-bit path. The adjusted candidate source gives 22.662, 20.695 and 20.098.
 
-The crossed intervention table replaces the pixel amplitude and the background denominator independently. With both paths floating, the original candidate source reaches 19.495 AP50:95. Quantizing only the pixels gives 20.407, quantizing only the denominator gives 20.124, and quantizing both gives 21.583. The interaction contrast is (+0.548) points. The same interaction remains positive for the continuous-gain control and the pre-grid control. This result motivates treating amplitude representation and reference denominator as a coupled part of SAR localization preprocessing.
+The crossed intervention table replaces the pixel amplitude and the background denominator independently. With both paths floating, the original candidate source reaches 19.495 AP50:95. Quantizing only the pixels gives 20.407, quantizing only the denominator gives 20.124, and quantizing both gives 21.583. The interaction contrast is (+0.548) points. The same interaction remains positive for the continuous-gain control and the pre-grid control. Figure~\ref{fig:v2_09} displays the four crossed settings and the interaction contrast. This result motivates treating amplitude representation and reference denominator as a coupled part of SAR localization preprocessing.
 
 \begin{figure}
 \centering
@@ -418,9 +449,39 @@ The crossed intervention table replaces the pixel amplitude and the background d
 \end{figure}
 
 
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{exp_residual_v2}
+\caption{Zero-initialized physical and boundary residual ablations. Bars report paired changes from the centre-view baseline across the four partitions.}
+\label{fig:v2_10}
+\end{figure}
+
+
+
+
+
+\subsection{Sensor-path and mechanism cross-checks}\label{sensor-path-and-mechanism-cross-checks}
+The sensor-path audit varies the recorded precision path while keeping the candidate source and scorer fixed. Figure~\ref{fig:sensor-matrix-v3} reports AP50:95 means over five seeds and two polarizations. The no-bin path reaches 21.892 on external and 23.197 on rescaled, compared with 18.267 and 19.637 for the post-grid path. Ratio rows are retained as a separate control for ratio construction.
+
+Figure~\ref{fig:mechanism-matrix-v3} summarizes the factor, coupling and lattice intervention families. Each panel reports its own completed fixed-candidate protocol. These controls are shown separately because they modify different parts of the training or inference construction. The coupling panel retains clean5, main-effects, interaction, joint and unpaired controls. The lattice panel retains Jensen, curvature, variance, scrambled and wrong-side controls.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{exp_sensor_matrix_v3}
+\caption{Sensor and precision-path intervention matrix. Values are AP50:95 means over the five seeds and two polarizations.}
+\label{fig:sensor-matrix-v3}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{exp_mechanism_matrix_v3}
+\caption{Mechanism cross-check matrices for the factor, coupling and lattice intervention families. Values are recorded AP50:95 means under the fixed-candidate protocol.}
+\label{fig:mechanism-matrix-v3}
+\end{figure*}
+
 \subsection{Detector-level reference experiment}\label{detector-level-reference-experiment}
 
-To place the frozen-candidate study beside a complete detection pipeline, we trained a YOLO11s detector from scratch on a fixed SSDD subset. The split contains 1,160 training images, 232 validation images and 46 held-out test images with 172 ship instances in the test set. Training used 50 epochs, 640-pixel inputs, batch size 16, one NVIDIA RTX 3080 Ti and the Ultralytics 8.4.189 implementation. The detector has 9.41 million parameters and was evaluated once on the held-out test split after selecting the best validation checkpoint. All table entries are percentage points.
+To place the frozen-candidate study beside a complete detection pipeline, we trained a YOLO11s detector from scratch on a fixed SSDD subset. The split contains 1,160 training images, 232 validation images and 46 held-out test images with 172 ship instances in the test set. Training used 50 epochs, 640-pixel inputs, batch size 16, one NVIDIA RTX 3080 Ti and the Ultralytics 8.4.189 implementation. The detector has 9.41 million parameters and was evaluated once on the held-out test split after selecting the best validation checkpoint. Figure~\ref{fig:v2_11} records the training curves, while Figure~\ref{fig:v2_12} shows the held-out test evidence. All table entries are percentage points.
 
 {\def\LTcaptype{none} % do not increment counter
 \scriptsize\resizebox{0.93\columnwidth}{!}{\begin{tabular}{@{}lrrrr@{}}
@@ -432,15 +493,7 @@ YOLO11s, scratch training & 85.57 & 79.32 & 87.66 & 47.70 \\
 \end{tabular}}
 }
 
-This run is a detector-level reference for the end-to-end pipeline. It is reported separately from Tables 1--2 because the frozen-candidate experiments keep proposal order and confidence fixed, whereas YOLO11s generates proposals and scores directly from the image. Published detector results from SARDet-100K, RSAR and SFS-Conv are retained as literature references until their official splits and evaluation protocols are reproduced under the same data definition.
-
-\begin{figure}
-\centering
-\includegraphics[width=\linewidth]{exp_residual_v2}
-\caption{Zero-initialized physical and boundary residual ablations. Bars report paired changes from the centre-view baseline across the four partitions.}
-\label{fig:v2_10}
-\end{figure}
-
+This run is a detector-level reference for the end-to-end pipeline. It is reported separately from Tables 1--2 because the frozen-candidate experiments keep proposal order and confidence fixed, whereas YOLO11s generates proposals and scores directly from the image. Published detector results from SARDet-100K, RSAR and SFS-Conv are retained as literature references until their official splits and evaluation protocols are reproduced under the same data definition. Figure~\ref{fig:v2_13} records the validity and fallback audit for the refinement runs, and Figure~\ref{fig:v2_14} reports the relative cost of the selected view lattice.
 
 \begin{figure}
 \centering
@@ -470,6 +523,7 @@ This run is a detector-level reference for the end-to-end pipeline. It is report
 \label{fig:v2_14}
 \end{figure}
 
+\clearpage
 \bibliographystyle{cas-model2-names}
 \bibliography{cas-refs}
 \end{document}

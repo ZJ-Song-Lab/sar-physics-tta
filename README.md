@@ -11,7 +11,7 @@ Synthetic aperture radar ship localization is sensitive to the joint changes of 
 - `src/pilot/phase19` contains the calibration, ablation and evaluation scripts.
 - `src/pilot/phase15` and `src/pilot/phase13` contain the minimal frozen-refiner dependencies.
 - `src/detector_baseline/train_yolo_ssdd.py` contains the detector-level reference training and test command.
-- `papers` contains the manuscript draft and 14 white-background figures.
+- `papers` contains the manuscript draft, three method figures and sixteen experiment figures used in the main text. The bundle retains one exploratory cross-protocol diagnostic and three review montages.
 - `results` contains the small CSV summaries used by the tables and plots.
 - `REPRODUCIBILITY.md` contains the reproducibility checks moved out of the manuscript.
 
