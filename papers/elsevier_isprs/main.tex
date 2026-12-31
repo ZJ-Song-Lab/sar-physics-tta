@@ -433,28 +433,28 @@ The input precision analysis uses the same raw DSSDD images, fixed candidates an
 
 The crossed intervention table replaces the pixel amplitude and the background denominator independently. With both paths floating, the original candidate source reaches 19.495 AP50:95. Quantizing only the pixels gives 20.407, quantizing only the denominator gives 20.124, and quantizing both gives 21.583. The interaction contrast is (+0.548) points. The same interaction remains positive for the continuous-gain control and the pre-grid control. Figure~\ref{fig:v2_09} displays the four crossed settings and the interaction contrast. This result motivates treating amplitude representation and reference denominator as a coupled part of SAR localization preprocessing.
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_radiometric_controls_v2}
+\includegraphics[width=\textwidth]{exp_radiometric_controls_v2}
 \caption{Frozen-candidate radiometric controls for the external and rescaled proposal conditions. The plot reports the completed mean scores for the source refiner, scene reference, uniform reference and continuous-gain controls.}
 \label{fig:v2_08}
-\end{figure}
+\end{figure*}
 
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_quantization_v2}
+\includegraphics[width=\textwidth]{exp_quantization_v2}
 \caption{Crossed amplitude--denominator quantization intervention on DSSDD. Pixel precision and denominator precision are toggled independently to expose their interaction.}
 \label{fig:v2_09}
-\end{figure}
+\end{figure*}
 
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_residual_v2}
+\includegraphics[width=\textwidth]{exp_residual_v2}
 \caption{Zero-initialized physical and boundary residual ablations. Bars report paired changes from the centre-view baseline across the four partitions.}
 \label{fig:v2_10}
-\end{figure}
+\end{figure*}
 
 
 
@@ -495,33 +495,33 @@ YOLO11s, scratch training & 85.57 & 79.32 & 87.66 & 47.70 \\
 
 This run is a detector-level reference for the end-to-end pipeline. It is reported separately from Tables 1--2 because the frozen-candidate experiments keep proposal order and confidence fixed, whereas YOLO11s generates proposals and scores directly from the image. Published detector results from SARDet-100K, RSAR and SFS-Conv are retained as literature references until their official splits and evaluation protocols are reproduced under the same data definition. Figure~\ref{fig:v2_13} records the validity and fallback audit for the refinement runs, and Figure~\ref{fig:v2_14} reports the relative cost of the selected view lattice.
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_detector_training_v2}
+\includegraphics[width=\textwidth]{exp_detector_training_v2}
 \caption{Server-side YOLO11s reference training on the fixed SSDD subset. The panels show loss, precision, recall and validation mAP over 50 epochs.}
 \label{fig:v2_11}
-\end{figure}
+\end{figure*}
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_detector_test_v2}
+\includegraphics[width=\textwidth]{exp_detector_test_v2}
 \caption{Held-out SSDD detector reference. The panels show the precision--recall curve, confusion matrix, score distribution and example predictions from the server run.}
 \label{fig:v2_12}
-\end{figure}
+\end{figure*}
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_integrity_audit_v2}
+\includegraphics[width=\textwidth]{exp_integrity_audit_v2}
 \caption{Evaluation integrity audit. Valid-box checks, reference-fallback counts and paired AP50:95 changes are reported for the completed calibration runs.}
 \label{fig:v2_13}
-\end{figure}
+\end{figure*}
 
-\begin{figure}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{exp_inference_cost_v2}
+\includegraphics[width=\textwidth]{exp_inference_cost_v2}
 \caption{Relative inference cost of the counterfactual view lattice. The 25-view setting is retained for the main external calibration analysis.}
 \label{fig:v2_14}
-\end{figure}
+\end{figure*}
 
 \clearpage
 \bibliographystyle{cas-model2-names}
