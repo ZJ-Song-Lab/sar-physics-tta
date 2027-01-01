@@ -79,7 +79,7 @@ The central difficulty is that the chip amplitude and the background used to nor
 \begin{figure*}[pos=!tp]
 \centering
 \includegraphics[width=\textwidth]{method_architecture_v2.pdf}
-\caption{From a fixed proposal to the mean box. The chip and ring share a gain within each polarization. The grid encodes the log shifts. Each cell uses the same axial refiner, expanded below. The orange output is the coordinate mean of all 25 boxes. The score and rank are inherited from the proposal.}
+\caption{Reference-conditioned box refinement. Each polarization shares one gain between the chip and its ring. The three paths show \(q=0\) with \(z=-0.8,0,0.8\) from top to bottom. All 25 views use the frozen refiner shown below. The final box averages their coordinates and inherits the proposal score and rank.}
 \label{fig:v2_01}
 \end{figure*}
 
@@ -117,7 +117,7 @@ For an even sample count, the ring and scene reductions use the lower middle val
 \begin{figure*}[pos=!tp]
 \centering
 \includegraphics[width=\textwidth]{method_geometry_v2.pdf}
-\caption{Reference geometry for DSSDD 000246. The white dashed window encloses the orange proposal. Four grid cells are excluded. The remaining 60 blocks supply the scene medians. The local background uses 540 ring samples on the resampled chip. Frequencies refer to block medians from the stored amplitude codes.}
+\caption{Reference geometry for a DSSDD proposal. The white dashed window encloses the orange proposal. Four grid cells are excluded. The remaining 60 blocks supply the scene medians. The local background uses 540 ring samples on the resampled chip. Frequencies refer to block medians from the stored amplitude codes.}
 \label{fig:v2_03}
 \end{figure*}
 
@@ -255,7 +255,7 @@ Only proposals with confidence at least 0.05 enter the refiner. Lower positive s
 \begin{figure*}[pos=!tp]
 \centering
 \includegraphics[width=\textwidth]{exp_dataset_protocol_v2.pdf}
-\caption{Image partitions and scoring order. The two DSSDD conditions share all 380 images and annotations. The two chips show the highest-scoring VV box from each source on the same window of image 000246, seed 3407. Panel (c) works through the external centre-view AP50:95 using unrounded values.}
+\caption{Image partitions and scoring order. The two DSSDD conditions share all 380 images and annotations. For seed 3407, the two chips show the highest-scoring VV box from each source in the same DSSDD window. Panel (c) works through the external centre-view AP50:95 using unrounded values.}
 \label{fig:v2_05}
 \end{figure*}
 
@@ -267,7 +267,7 @@ Only proposals with confidence at least 0.05 enter the refiner. Lower positive s
 \end{figure*}
 
 \subsection{Tracing one proposal through the refiner}
-We replayed the highest-confidence VV proposal from seed 3407 on the external split. Selection used the upstream score alone. On DSSDD 000246, the score was 0.9488 and the chip covered a \(34.38\times43.79\) pixel window on the native \(256\times256\) image. We checked the resampled tensor against the proposal cache and reproduced all 25 encoded inputs and their box predictions on the CPU.
+We replayed the highest-confidence VV proposal from seed 3407 on the external split. Its upstream score was 0.9488. The chip covered a \(34.38\times43.79\) pixel window on the native \(256\times256\) image. We checked the resampled tensor against the proposal cache and reproduced all 25 encoded inputs and their box predictions on the CPU.
 
 At \(q=0\), increasing \(z\) from \(-0.8\) to \(0.8\) reduces the VV gain from 1,272.4 to 256.9 (Fig.~\ref{fig:v2_04}). Both polarizations use the same log-amplitude display range. The predicted width changes from 19.98 to 13.32 chip pixels over these two endpoints. The bottom row holds the underlying image fixed to isolate the motion of the four edges.
 
@@ -297,7 +297,7 @@ Figure~\ref{fig:axial} follows the centre view through the frozen trunk. The str
 \subsection{Radiometric controls}
 Table~\ref{tab:control} holds the proposal source fixed within each column. The source-input refiner reaches 58.21 AP50:95 on new and 44.05 on blind. On DSSDD the same input rule yields 0.94 and 1.05. Independent gain augmentation gives 16.54 and 18.36, while the scene-reference control gives 21.67 and 22.93 (Fig.~\ref{fig:v2_08}).
 
-The no-binning checkpoint is trained with continuous gain on native samples before interpolation. In the control table it uses conditional local correction, retaining the original input when both ring statistics fall inside the fitted ranges. For the view ensemble we use this same checkpoint with a scene reference on every selected chip. Comparing the mean with the centre view holds both the checkpoint and the scene estimator fixed.
+The no-binning checkpoint is trained with continuous gain on native samples before interpolation. In the control table, local correction is applied only if both ring medians of \(\log(1+A)\) are below \(\log 2\). For the view ensemble we use this same checkpoint with a scene reference on every selected chip. Comparing the mean with the centre view holds both the checkpoint and the scene estimator fixed.
 
 \begin{table*}[pos=!tp]
 \caption{Fixed-proposal controls. Each cell gives AP75 / AP50:95. The no-binning row uses conditional local correction.}
@@ -434,13 +434,13 @@ The effect of switching the chip from F to Q is 0.912 points with a floating-poi
 \begin{figure*}[pos=!tp]
 \centering
 \includegraphics[width=\textwidth]{exp_sensor_matrix_v3.pdf}
-\caption{AP50:95 for the four sensor controls. The conditional path retains the original input inside the fitted range. The second path applies local correction to every selected proposal.}
+\caption{AP50:95 for the four sensor controls. Panel (a) applies local correction only when both log-amplitude ring medians are below \(\log 2\). Panel (b) corrects every selected proposal.}
 \label{fig:sensor-matrix-v3}
 \end{figure*}
 \begin{figure*}[pos=!tp]
 \centering
 \includegraphics[width=\textwidth]{exp_mechanism_matrix_v3.pdf}
-\caption{Factor, coupling and lattice controls with conditional correction. Cells give mean AP50:95 and sample standard deviation over five seeds after averaging VV and VH. Darker cells indicate higher mean AP50:95 on a common scale.}
+\caption{Training controls with conditional correction. Points show mean AP50:95 and whiskers span one sample standard deviation across five seeds after averaging VV and VH within each seed. Each column has its own scale.}
 \label{fig:mechanism-matrix-v3}
 \end{figure*}
 
@@ -449,7 +449,7 @@ The zero-initialized residual heads start from the same single-view prediction (
 
 Figure~\ref{fig:sensor-matrix-v3} compares rounding after interpolation, rounding before interpolation, averaging two oppositely perturbed rounded values and omitting the extra rounding step. Conditional correction switches 56,679 of 57,054 external and 69,070 of 69,427 rescaled proposals to ring-corrected input. It switches none on either OSSDD partition. With conditional correction, no binning gives 21.892 and 23.197 AP50:95 on DSSDD, compared with 18.267 and 19.637 after grid rounding.
 
-The final matrix groups the training controls by intervention (Fig.~\ref{fig:mechanism-matrix-v3}). The control labelled Raw + 4 FF trains on the original input and four copies of the floating-point pair. Within the coupling group, the joint and unpaired rows score 19.15 and 18.30 on external. Within the lattice group, the Jensen and scrambled rows give 22.64 and 21.80. The scrambled control permutes target statistics between examples. The wrong-side control rotates the four target sides by two positions. We compare controls within each training objective.
+We group the training controls by intervention (Fig.~\ref{fig:mechanism-matrix-v3}). The control labelled Raw + 4 FF trains on the original input and four copies of the floating-point pair. Within the coupling group, the joint and unpaired rows score 19.15 and 18.30 on external. Within the lattice group, the Jensen and scrambled rows give 22.64 and 21.80. The scrambled control permutes target statistics between examples. The wrong-side control rotates the four target sides by two positions. We compare controls within each training objective.
 
 \newpage\appendix
 \section{SSDD detector workflow diagnostic}

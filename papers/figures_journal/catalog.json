@@ -3,17 +3,17 @@
     "figure": 1,
     "stem": "method_architecture_v2",
     "title": "参考条件下的舰船框精修架构",
-    "zh": "以真实候选框分出切片和场景参考两条路径。在中间放大共享增益与偏移网格，在右侧叠放预测框、突出均值框。底部展开冻结轴向网络。",
-    "caption": "From a fixed proposal to the mean box. The chip and ring share a gain within each polarization. The grid encodes the log shifts. Each cell uses the same axial refiner, expanded below. The orange output is the coordinate mean of all 25 boxes. The score and rank are inherited from the proposal.",
-    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / phase15/additional.py"
+    "zh": "真实双极化场景分出切片环带与场景网格分支。中间标明共享增益与八通道编码，右侧平行显示共用网络与各视图预测。底部展开冻结轴向网络。",
+    "caption": "Reference-conditioned box refinement. Each polarization shares one gain between the chip and its ring. The three paths show \\(q=0\\) with \\(z=-0.8,0,0.8\\) from top to bottom. All 25 views use the frozen refiner shown below. The final box averages their coordinates and inherits the proposal score and rank.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD / nobin_3407.pt / phase15/additional.py"
   },
   {
     "figure": 2,
     "stem": "method_geometry_v2",
     "title": "场景参考网格与局部采样几何",
     "zh": "在原始 SAR 场景中画出 8×8 网格和两倍采样窗，用虚线接到切片放大图。区分外五像素环带和候选框，右侧按极化显示入选参考块的幅度频数。",
-    "caption": "Reference geometry for DSSDD 000246. The white dashed window encloses the orange proposal. Four grid cells are excluded. The remaining 60 blocks supply the scene medians. The local background uses 540 ring samples on the resampled chip. Frequencies refer to block medians from the stored amplitude codes.",
-    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / build_refs.py"
+    "caption": "Reference geometry for a DSSDD proposal. The white dashed window encloses the orange proposal. Four grid cells are excluded. The remaining 60 blocks supply the scene medians. The local background uses 540 ring samples on the resampled chip. Frequencies refer to block medians from the stored amplitude codes.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD / nobin_3407.pt / build_refs.py"
   },
   {
     "figure": 3,
@@ -21,21 +21,21 @@
     "title": "双极化幅度编码与八通道张量",
     "zh": "并列 VV 与 VH 切片。上下两路共用增益，取对数后相减并生成有界响应。按代码中真实排列顺序展示八张中心视图通道图。",
     "caption": "Dual-polarization encoding at \\(q=z=0\\). The two gain values are shared across the chip and ring within their respective channels. The lower strip shows the actual network input. Display limits are \\([-4.5,3.5]\\) for shifted log amplitudes, \\([-3,3]\\) for deviations and \\([0,1]\\) for bounded responses.",
-    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / common.py"
+    "source": "journal_case.py / reference.py / tta.py / DSSDD / nobin_3407.pt / common.py"
   },
   {
     "figure": 4,
     "stem": "exp_dataset_protocol_v2",
     "title": "数据划分与配对计分",
     "zh": "左栏给出三个源域分区的样本量，中部从同一组 DSSDD 图像分出原候选和重缩放候选，右栏画出先在种子内平均、再跨种子平均的顺序。",
-    "caption": "Image partitions and scoring order. The two DSSDD conditions share all 380 images and annotations. The two chips show the highest-scoring VV box from each source on the same window of image 000246, seed 3407. Panel (c) works through the external centre-view AP50:95 using unrounded values.",
+    "caption": "Image partitions and scoring order. The two DSSDD conditions share all 380 images and annotations. For seed 3407, the two chips show the highest-scoring VV box from each source in the same DSSDD window. Panel (c) works through the external centre-view AP50:95 using unrounded values.",
     "source": "refs.npz / tta/all_scores.csv / phase15/external_cache/rescaled.npz"
   },
   {
     "figure": 5,
     "stem": "exp_integrity_audit_v2",
     "title": "候选框筛选数量与占比",
-    "zh": "对齐呈现各划分中 VV、VH 两套候选框的入选数量及占正得分候选的比例。下方仅给出入选数、无效替换及参考区回退的审计计数。",
+    "zh": "用实心与空心配对点呈现各划分中 VV、VH 两套候选框的入选数量及占正得分候选的比例。下方仅给出入选数、无效替换及参考区回退的审计计数。",
     "caption": "Proposal selection across five seeds. Panel (a) counts selected instances. Panel (b) divides each count by all positive-score candidates in that stream. The coordinate checks and scene-reference fallback counts cover all five aggregation rules.",
     "source": "audit_{new,blind,external,rescaled}.csv / tta/all_scores.csv"
   },
@@ -45,7 +45,7 @@
     "title": "固定候选框的五个增益视图",
     "zh": "按五个 z 值对齐 VV 对数幅度、VH 对数幅度和反演定位框。中间列浅青强调中心视图，每行同一色阶，最后一行的背景不变。",
     "caption": "Five of the 25 views at \\(q=0\\). Rows one and two use the common log-amplitude interval \\([0,8]\\). The gain is for VV. Orange boxes are individual predictions. Widths are in chip pixels.",
-    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt"
+    "source": "journal_case.py / reference.py / tta.py / DSSDD / nobin_3407.pt"
   },
   {
     "figure": 7,
@@ -53,7 +53,7 @@
     "title": "冻结网络的中间特征",
     "zh": "从同一候选框的中心视图导出五层真实特征，显示逐像素通道均方根。下排展示四张轴向池化矩阵及解码框。",
     "caption": "Centre-view activations for the same chip. The upper maps give root-mean-square activation across channels, normalized to the maximum of each stage for display. The four lower matrices retain one spatial coordinate and the 16 projection channels, with a common symmetric colour scale.",
-    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / phase15/additional.py / journal_method.py"
+    "source": "journal_case.py / reference.py / tta.py / DSSDD / nobin_3407.pt / phase15/additional.py / journal_method.py"
   },
   {
     "figure": 8,
@@ -61,7 +61,7 @@
     "title": "四边坐标响应与均值框",
     "zh": "分别绘制左上和右下边界随对数偏移变化的配对曲线，右侧叠加中心框和均值框。保留 25 个格点的原始权重。",
     "caption": "Edge positions in chip coordinates. Repeated shifts coincide for this proposal. The vertical guide marks zero shift. The centre prediction and 25-view mean are overlaid in teal and orange, respectively.",
-    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt"
+    "source": "journal_case.py / reference.py / tta.py / DSSDD / nobin_3407.pt"
   },
   {
     "figure": 9,
@@ -140,15 +140,15 @@
     "stem": "exp_sensor_matrix_v3",
     "title": "传感器量化与环带校正",
     "zh": "并列条件校正与全部校正两张矩阵，行对应四种采样和量化操作，列对应四个评估条件。",
-    "caption": "AP50:95 for the four sensor controls. The conditional path retains the original input inside the fitted range. The second path applies local correction to every selected proposal.",
-    "source": "sensor/all_scores.csv / sensor.py / probe.py"
+    "caption": "AP50:95 for the four sensor controls. Panel (a) applies local correction only when both log-amplitude ring medians are below \\(\\log 2\\). Panel (b) corrects every selected proposal.",
+    "source": "sensor/all_scores.csv / sensor.py / probe.py / phase15/exposure.py"
   },
   {
     "figure": 19,
     "stem": "exp_mechanism_matrix_v3",
     "title": "分组机制对照",
-    "zh": "以细色线划分因素、耦合和网格干预三组。每个单元保留五种子的均值和样本标准差，避免跨组排名。",
-    "caption": "Factor, coupling and lattice controls with conditional correction. Cells give mean AP50:95 and sample standard deviation over five seeds after averaging VV and VH. Darker cells indicate higher mean AP50:95 on a common scale.",
+    "zh": "用细线分隔因子、耦合和格点三组。四列分别绘制均值点和标准差线，右侧保留均值与标准差。",
+    "caption": "Training controls with conditional correction. Points show mean AP50:95 and whiskers span one sample standard deviation across five seeds after averaging VV and VH within each seed. Each column has its own scale.",
     "source": "factor/all_scores.csv / coupling/all_scores.csv / lattice/all_scores.csv"
   },
   {

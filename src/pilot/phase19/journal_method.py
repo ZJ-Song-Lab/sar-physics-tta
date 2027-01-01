@@ -90,81 +90,126 @@ def save(stem):
     plt.close(fig)
 
 def architecture():
-    start(300)
-    header(3,9,lang('(a)  Proposal and scene context','(a)  候选框与场景背景'))
-    header(168,9,lang('(b)  Paired gain views','(b)  共享增益视图'))
-    header(349,9,lang('(c)  Box aggregation','(c)  坐标聚合'))
-    rect(2,20,155,147,'#F6F9FC',G)
-    rect(166,20,171,147,LT,'#9ECBC3')
-    rect(346,20,143,147,'#F6F9FC',G)
-    scene(9,57,69,True)
-    text(43,46,'DSSDD')
-    text(43,137,lang('Fixed proposal','固定候选框'))
-    dot(86,91,B)
-    line([(78,91),(86,91)],B)
-    arrow((86,91),(86,54),(95,54),c=B)
-    arrow((86,91),(86,124),(95,124),c=B)
-    chip(96,32,44,[(D['proposal_chip'],'#FFA252')])
-    text(118,85,lang('Chip + ring','切片与环带'))
-    scene(96,102,44,True)
-    text(118,156,lang('Off-crop blocks','窗外参考块'))
-    arrow((140,54),(177,54),c=T)
-    arrow((140,124),(176,124),c=T)
-    node(178,37,67,34,lang('Chip and ring\namplitudes','切片幅度\n环带背景'),ec=T)
-    node(177,107,68,34,lang('Scene median\nSource anchor','场景中位数\n与源域锚点'),ec=T)
-    text(292,32,lang('5 × 5 shifts','5 × 5 偏移'),True)
-    qs=D['q'][None,:]+D['z'][::-1,None]
-    for i,j in np.ndindex(5,5):
-        rect(265+j*11,43+i*11,10.4,10.4,div((1.2-qs[i,j])/2.4),'none',z=6)
-    rect(287,65,10.4,10.4,'none',T,1.3,7)
-    arrow((245,54),(250,54),(250,116),(258,116),c=T)
-    arrow((245,124),(258,124),c=T)
-    arrow((292,98),(292,108),c=T)
-    node(259,109,67,30,lang('Shared gain\n8 channels','共享增益\n8 通道'),ec=T)
-    text(252,155,lang('13 distinct log shifts across 25 views','25 个视图对应 13 种对数偏移'))
-    arrow((326,124),(354,124),c=T,lw=1.3)
-    node(355,108,61,32,lang('Frozen CNN\n× 25','冻结网络\n× 25'),LB,B)
-    arrow((385,108),(385,92),c=B)
-    chip(356,34,57)
-    for b in D['view_chips'].reshape(-1,4):
-        outline(b,356,34,57,32,'#76DCD6',.42)
-    arrow((413,62),(425,62),c=T)
-    chip(426,34,56,[(D['mean_chip'],'#FFA252')])
-    text(455,102,lang('Mean box','平均框'),True)
-    text(454,122,lang('Score fixed','得分不变'))
-    text(454,136,f"{D['score']:.4f}")
-    text(451,155,lang('Fixed rank','次序不变'))
-    line([(357,140),(357,175),(300,175),(300,191)],B,.75,'--')
-    line([(414,140),(414,175),(482,175),(482,191)],B,.75,'--')
-    header(3,179,lang('(d)  Frozen axial refiner shared by every view','(d)  全部视图共用的冻结轴向精修网络'))
-    rect(2,191,487,106,LB,'#BCD0E2')
-    node(9,214,50,32,lang('Conv\n8 → 24','卷积\n8 → 24'),ec=B)
-    arrow((59,230),(69,230),c=B)
-    node(70,214,51,32,lang('Stride 2\n24 → 64','步长 2\n24 → 64'),ec=B)
-    arrow((121,230),(133,230),c=B)
-    rect(128,198,101,68,'white','#9DB7CE')
-    text(178,207,lang('Residual block × 2','残差块 × 2'),True)
-    for x in [134,167]:
-        node(x,220,24,20,'3 × 3',LB,B)
-        arrow((x+24,230),(x+32,230),c=B)
-    dot(130,230,B,1.5)
-    arrow((130,230),(130,255),(209,255),(209,240),c=B)
-    ax.add_patch(Circle((209,230),9,ec=B,fc=LB,lw=.8,zorder=5))
-    text(209,230,'+',True)
-    arrow((218,230),(236,230),c=B)
-    node(237,214,44,32,lang('1 × 1\n64 → 16','1 × 1\n64 → 16'),ec=B)
-    line([(281,230),(287,230)],B);dot(287,230,B,1.5)
-    for y,t in zip([215,245],lang(['Mean','Max'],['均值','最大值'])):
-        arrow((287,230),(287,y),(295,y),c=B)
-        node(296,y-10,48,20,t,LT,T)
-        line([(345,y),(351,y),(351,230)],T)
-    dot(351,230,T,1.5)
-    arrow((351,230),(361,230),c=T)
-    node(362,212,71,36,lang('Shared MLP\n192 → 96 → 4','共享感知机\n192 → 96 → 4'),ec=T)
-    arrow((433,230),(442,230),c=T)
-    node(443,212,39,36,lang('Box\ndecode','坐标\n解码'),LO,O)
-    text(119,281,lang('32 × 32 input  →  16 × 16 feature maps','32 × 32 输入  →  16 × 16 特征图'))
-    text(362,281,lang('Axial pooling   /   1,024 values + 3 features per axis','双轴池化   /   每轴 1,024 个池化值与 3 个特征'))
+    """Three representative paths through the shared network. All 25 enter the mean."""
+    start(302)
+    assert D['tensors'].shape == (5,5,32,32,8)
+    assert D['eligible'].size == 64 and D['ring'].sum() == 540
+    np.testing.assert_allclose(D['view_boxes'].mean((0,1), dtype=np.float64), D['mean_box'], atol=2e-5)
+    shifts = D['q'][None,:]+D['z'][::-1,None]
+    assert len(np.unique(np.round(shifts, 3))) == 13
+
+    def panel(x,y,w,h,label,fill=LB,edge='#A4BED3'):
+        rect(x,y,w,h,'white',edge,.7)
+        rect(x+.4,y+.4,w-.8,18,fill,'none')
+        text(x+w/2,y+9.5,label,True)
+    # Fixed input, two distinct spatial supports.
+    panel(2,34,68,115,lang('SAR input','双极化 SAR'))
+    scene(7,57,58)
+    text(36,124,'VV / VH')
+    text(36,139,lang('Fixed box','固定候选框'))
+    line([(70,91),(78,91)],B)
+    dot(78,91,B,1.65)
+    arrow((78,91),(78,47),(86,47),c=B)
+    arrow((78,91),(78,135),(86,135),c=B)
+    panel(87,3,105,80,lang('Chip and ring','切片与环带'))
+    chip(92,30,42,[(D['proposal_chip'],'#FFAD5B')])
+    unit=42/32
+    for i,j,w,h in [(0,0,32,5),(0,27,32,5),(0,5,5,22),(27,5,5,22)]:
+        rect(92+i*unit,30+j*unit,w*unit,h*unit,'#42C5BC77','none',z=5)
+    outline([5,5,27,27],92,30,42,32,'#7DE4D5',.72)
+    text(162,39,lang('32 × 32 chip','32 × 32 切片'))
+    text(162,53,lang('5 px ring','5 像素环带'))
+    text(162,67,lang('Ring median','环带中位数'))
+    panel(87,99,105,80,lang('Scene reference','场景网格参考'))
+    scene(92,126,42,True)
+    text(162,135,lang('8 × 8 grid','8 × 8 网格'))
+    text(162,149,lang('Off-window','窗外参考块'))
+    text(162,163,lang('Median','场景中位数'))
+    # Each gain applies to the chip and ring together, independently by polarization.
+    rect(205,3,284,176,'#F0F9F6','#99C6B8',.78)
+    rect(205.5,3.5,283,18,'#DBF0E9','none')
+    text(262,13,lang('Shared gain views','共享增益视图'),True)
+    text(401,13,lang('One frozen network for all 25 views','25 个视图共享冻结网络'),True)
+    text(239,32,lang('5 × 5 shifts','5 × 5 偏移'))
+    for (i,j),v in np.ndenumerate(shifts):
+        rect(217+j*9,41+i*9,8.55,8.55,div((1.2-v)/2.4),'none',z=4)
+    rect(235,59,8.55,8.55,'none',T,1.05,6)
+    arrow((239,86),(239,94),c=T)
+    arrow((192,47),(199,47),(199,102),(211,102),c=T)
+    arrow((192,135),(199,135),(199,117),(211,117),c=T)
+    node(212,95,54,29,lang('Chip + ring\nscaling','切片与环带\n同步缩放'),ec=T)
+    node(209,137,60,23,lang('Source anchor','源域锚点'),ec=T)
+    arrow((239,137),(239,125),c=T)
+    arrow((266,109),(276,109),c=T)
+    text(295,60,lang('8 channels','8 通道'))
+    # Eight real centre-view feature planes shown in a stack.
+    for k in range(7,-1,-1):
+        x,y=277+1.4*k,87-2.1*k
+        low,high=((-4.5,3.5) if k<2 else (-3,3) if k<4 else (0,1))
+        raster(D['tensor'][:,:,k].astype(float),x,y,29,cm='gray',vmin=low,vmax=high,z=22-2*k)
+        rect(x,y,29,29,'none','#86B9AE',.55,z=23-2*k)
+    text(295,127,'32 × 32')
+    text(263,170,lang('25 views, 13 distinct shifts','25 个视图，13 种偏移'))
+    # The three predictions come from q=0 and z=-0.8, 0, +0.8.
+    line([(316,95),(323,95)],T);dot(323,95,T,1.5)
+    line([(323,46),(323,144)],T)
+    for y,j in zip([46,95,144],[0,2,4]):
+        arrow((323,y),(330,y),c=T)
+        node(331,y-11,48,22,lang('Fixed CNN','冻结网络'),LB,B)
+        arrow((379,y),(388,y),c=B)
+        chip(389,y-16,32,[(D['view_chips'][2,j],'#7EE7D3')])
+        line([(421,y),(428,y)],T)
+    for y in [70.5,119.5]:
+        for z in (-3.3,0,3.3):dot(355,y+z,N,.87)
+    line([(428,46),(428,144)],T);dot(428,95,T,1.5)
+    arrow((428,95),(435,95),c=T)
+    panel(436,59,48,87,lang('Mean box','平均框'),LO,'#D99766')
+    chip(440,81,40,[(D['mean_chip'],'#FF9A43')])
+    text(460,133,f"{D['score']:.4f}")
+    text(456,161,lang('Score fixed','得分不变'))
+    for a,b in [(332,217),(378,478)]:
+        line([(a,155),(a,177),(b,193)],B,.7,'--')
+    # Expanded refiner. Two residual blocks, one projection, and a shared per-axis readout.
+    rect(2,193,487,106,'#F3F7FB','#ACC2D5')
+    header(7,184,lang('Frozen axial refiner','冻结轴向精修网络'))
+    def block(x, num):
+        rect(x,205,79,72,'white','#9CB6CA')
+        text(x+39.5,215,lang(f'Residual {num}',f'残差块 {num}'),True)
+        for z in (4,30):
+            node(x+z,231,19,19,'3×3',LB,B)
+            arrow((x+z+19,240.5),(x+z+25.5,240.5),c=B,lw=.8)
+        dot(x-4,240.5,B,1.3)
+        arrow((x-4,240.5),(x-4,266),(x+64,266),(x+64,249.5),c=B,lw=.85)
+        ax.add_patch(Circle((x+64,240.5),8.5,fc=LB,ec=B,lw=.8,zorder=5))
+        text(x+64,240.5,'+',True)
+    panel(8,205,49,72,lang('Conv','卷积'))
+    text(32.5,233,'8 → 24')
+    arrow((32.5,241),(32.5,249),c=B,lw=.8)
+    text(32.5,257,'24 → 64')
+    text(32.5,269,lang('Stride 2','步长 2'))
+    arrow((57,240.5),(69,240.5),c=B)
+    block(66,1)
+    arrow((138.5,240.5),(157,240.5),c=B)
+    block(154,2)
+    arrow((226.5,240.5),(239,240.5),c=B)
+    node(240,223,39,35,lang('1 × 1\n64 → 16','1 × 1\n64 → 16'),ec=B)
+    line([(279,240.5),(285,240.5)],B);dot(285,240.5,B,1.5)
+    rect(288,205,67,72,'#E1F2EE','#92B9B2')
+    text(321.5,215,lang('Axial pool','双轴池化'),True)
+    for y,t in zip([234,260],lang(['Mean','Max'],['均值','最大值'])):
+        arrow((285,240.5),(285,y),(294,y),c=T,lw=.85)
+        node(295,y-9,53,18,t,ec=T)
+        line([(348,y),(358,y),(358,240.5)],T)
+    dot(358,240.5,T,1.5)
+    arrow((358,240.5),(366,240.5),c=T)
+    panel(367,205,70,72,lang('Shared MLP','共享感知机'),LO,'#D99766')
+    text(402,233,'1,027 → 192')
+    text(402,249,'192 → 96')
+    text(402,265,'96 → 4')
+    arrow((437,240.5),(445,240.5),c=O)
+    node(446,222,37,37,lang('Box\ndecode','预测框\n解码'),LO,O)
+    text(122,288,lang('32 × 32 input  →  16 × 16 feature maps','32 × 32 输入  →  16 × 16 特征图'))
+    text(363,288,lang('Per axis   /   1,024 pooled values + 3 proposal features','每轴输入 1,024 个池化值与 3 个候选框特征'))
     save('method_architecture_v2')
 
 
@@ -253,7 +298,7 @@ def encoding():
 def intermediate():
     start(279)
     header(3,9,lang('Fixed centre q = 0','固定中心 q = 0'))
-    text(488,9,lang('DSSDD 000246   /   VV proposals   /   seed 3407','DSSDD 000246   /   VV 候选框   /   种子 3407'),ha='right')
+    text(488,9,lang('Representative DSSDD proposal   /   VV stream','代表性 DSSDD 候选框   /   VV 候选流'),ha='right')
     rect(233,20,82,257,LT,'#8AC5B8')
     for iy,s in enumerate([lang('VV log\namplitude','VV 对数\n幅度'),lang('VH log\namplitude','VH 对数\n幅度'),lang('Predicted\nbox','预测框')]):
         text(29,86+69*iy,s,True)
@@ -408,34 +453,49 @@ def audit():
     records=pd.read_csv(HERE/'tta/all_scores.csv')
     assert len(records)==200 and not records[['invalid','fallback']].to_numpy().any()
     assert counts.selected.sum()==247712
-    start(194)
-    header(3,9,lang('(a)  Proposals at or above 0.05','(a)  得分不低于 0.05 的候选框'))
-    header(292,9,lang('(b)  Share of positive scores','(b)  占正得分候选框的比例'))
-    key(183,9,B,'VV');key(229,9,T,'VH')
+    start(168)
+    header(3,9,lang('(a)  Proposals with score ≥ 0.05','(a)  得分 ≥ 0.05 的候选框数'))
+    header(282,9,lang('(b)  Share of positive-score proposals','(b)  占正得分候选框的比例'))
+    def marker(x,y,pol):
+        c=B if pol=='vv' else N
+        ax.add_patch(Circle((x,y),2.65,fc=c if pol=='vv' else 'white',
+                            ec=c,lw=1.05,zorder=8))
+    for x,pol in [(186,'vh'),(224,'vv')]:
+        marker(x,9,pol)
+        text(x+7,9,pol.upper(),ha='left')
+    # Identical scales within each panel. Shape distinguishes streams in print.
+    for origin,share in [(55,False),(282,True)]:
+        for k in range(6):
+            x=origin+35*k
+            line([(x,23),(x,118)],'#DDE4E9',.45,z=2)
+            line([(x,118),(x,121)],N,.55)
+            text(x,129,f'{10*k}%' if share else f'{10000*k:,}')
+        line([(origin,118),(origin+175,118)],N,.55)
     for i,s in enumerate(SPLITS):
-        y=32+28*i
+        y=34+24*i
         text(4,y,s.title() if not ZH else ['新增集','盲测集','原候选','重缩放'][i],ha='left')
-        for j,(pol,c) in enumerate(zip(['vv','vh'],[B,T])):
-            a,n=counts.loc[(s,pol)]
-            for x,w,t in [(53,181*n/50000,f'{n:,}'),(294,145*n/a/.5,f'{100*n/a:.1f}%')]:
-                z=y-5.3+j*11
-                rect(x,z-3.65,w,7.3,c,'none')
-                text(x+w+4,z,t,ha='left')
-    for x,w,labels in [(53,181,['0','25,000','50,000']),(294,145,['0%','25%','50%'])]:
-        line([(x,138),(x+w,138)],N,.6)
-        for j,label in enumerate(labels):
-            mid=x+w*j/2
-            line([(mid,138),(mid,141)],N,.6)
-            text(mid,148,label)
-    rect(2,160,487,31,LT,'#9ACABF')
-    for x,v in [(74,lang('247,712 selected','入选 247,712 个')),(244,lang('0 invalid replacements','无效替换 0 次')),
+        for origin,share in [(55,False),(282,True)]:
+            pair=[]
+            for pol in ['vh','vv']:
+                a,n=counts.loc[(s,pol)]
+                value=n/a if share else n
+                x=origin+175*value/(.5 if share else 50000)
+                pair.append((x,pol,f'{value:.1%}' if share else f'{value:,}'))
+            pair.sort()
+            line([(x,y) for x,_,_ in pair],'#8094A3',1.15)
+            for (x,pol,t),offset in zip(pair,[-6,6]):
+                marker(x,y,pol)
+                text(x+offset,y,t,ha='right' if offset<0 else 'left')
+                labels[-1].set_bbox(dict(fc='white',ec='none',pad=.75))
+    line([(3,142),(W-3,142)],G,.6)
+    total=f'{counts.selected.sum():,}'
+    for x,v in [(74,lang(f'{total} selected',f'入选 {total} 个')),
+                (244,lang('0 invalid replacements','无效替换 0 次')),
                 (410,lang('0 reference fallbacks','参考区回退 0 次'))]:
-        text(x,175,v,True)
+        text(x,155,v)
     save('exp_integrity_audit_v2')
 
 if __name__=='__main__':
     for ZH in [False,True]:
         for render in (architecture,geometry,encoding,intermediate,response,activations,protocol,audit):
             render()
-
-

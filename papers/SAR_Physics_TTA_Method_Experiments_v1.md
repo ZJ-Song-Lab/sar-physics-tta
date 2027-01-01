@@ -198,7 +198,7 @@ All experiments use five fixed seeds (\{3407,42,123,2026,827\}). VV and VH are a
 
 ![Figure 4. Concrete SAR intermediate process](figures/fig4_sar_intermediate_process.png)
 
-**Figure 4.** Intermediate process on DSSDD scene 000054. The final three panels use illustrative common gains 0.7, 1.0 and 1.4 to visualize the same transformation family. They are visual aids and are not additional score runs.
+**Figure 4.** Intermediate process on a DSSDD scene. The final three panels use illustrative common gains 0.7, 1.0 and 1.4 to visualize the same transformation family. They are visual aids and are not additional score runs.
 
 ### 4.2 Baseline and radiometric controls
 

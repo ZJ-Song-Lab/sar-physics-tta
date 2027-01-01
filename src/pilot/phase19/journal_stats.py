@@ -353,26 +353,40 @@ def cell(ax,x,y,text,color,strength,width=1,height=1):
     ax.text(x,y,text,ha="center",va="center")
 
 
+def sheet(height):
+    """Absolute layout in PDF points at the final two-column width."""
+    fig = plt.figure(figsize=(W, height/72))
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W*72), ylim=(height, 0))
+    ax.axis("off")
+    def label(x, y, value, head=False, align="center"):
+        ax.text(x, y, value, ha=align, va="center", color="black" if head else INK,
+                weight="bold" if head else "normal", size=10 if head else 9)
+    def rule(x1, x2, y, color=GRID, width=.55):
+        ax.plot([x1, x2], [y, y], color=color, lw=width, solid_capstyle="butt")
+    return fig, ax, label, rule
+
+
 def sensor_matrix(frame):
-    modes = ["postgrid","pregrid","balanced","nobin"]
-    labels = ["Post-grid","Pre-grid","Balanced","No binning"]
-    fig,axes = panels(2,2.23,left=.111,right=.991,bottom=.046,wspace=.056)
-    for j, (ax,suffix) in enumerate(zip(axes,["","_ratio"])):
-        title(ax,j,["Conditional correction","Always corrected"][j])
-        ax.set_xlim(-.5,3.5)
-        ax.set_ylim(3.5,-1.19)
-        ax.set_xticks([])
-        ax.set_yticks([])
-        ax.axis("off")
-        for col,s in enumerate(TITLES):
-            ax.text(col,-.83,s,ha="center",va="center")
-        for i,mode in enumerate(modes):
-            v=summary(run(frame,mode+suffix))[0].loc[SPLITS,"map5095"]
-            if not j:
-                ax.text(-.592,i,labels[i],ha="right",va="center")
-            for k,z in enumerate(v):
-                cell(ax,k,i,f"{z:.3f}",BLUE,.055+.48*(z-15)/45)
-    save(fig,"exp_sensor_matrix_v3")
+    modes = ["postgrid", "pregrid", "balanced", "nobin"]
+    labels = ["Post-grid", "Pre-grid", "Balanced", "No binning"]
+    fig, ax, label, rule = sheet(133)
+    for j, suffix in enumerate(("", "_ratio")):
+        x = 2 + j*249
+        label(x+2, 10, ["(a)  Conditional correction", "(b)  Always corrected"][j], True, "left")
+        rule(x, x+238, 21, SLATE, .7)
+        for k, name in enumerate(TITLES):
+            label(x+76+45*k, 32, name)
+        rule(x, x+238, 42)
+        for i, (mode, name) in enumerate(zip(modes, labels)):
+            y = 53+21*i
+            if i == 3:
+                ax.add_patch(Rectangle((x, y-10.5), 238, 21, fc="#EFF5F6", ec="none", zorder=0))
+            label(x+3, y, name, align="left")
+            row = summary(run(frame, mode+suffix))[0].loc[SPLITS, "map5095"]
+            for k, v in enumerate(row):
+                label(x+76+45*k, y, f"{v:.3f}")
+        rule(x, x+238, 127, SLATE, .7)
+    save(fig, "exp_sensor_matrix_v3")
 
 
 def mechanism_matrix():
@@ -384,31 +398,44 @@ def mechanism_matrix():
         ("Lattice", ["jensen","curvature","variance","scrambled","wrongside"],
          ["Jensen","Curvature","Variance","Scrambled","Wrong side"]),
     ]
-    fig = plt.figure(figsize=(W,3.4))
-    ax=fig.add_axes([.009,.013,.982,.974])
-    ax.set_xlim(-2.06,3.5)
-    ax.set_ylim(14.06,-1.64)
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.axis("off")
-    for x,name in zip([-1.68,-.966,0,1,2,3],["Family","Control",*TITLES]):
-        ax.text(x,-1.06,name,va="center",ha="center",size=10,weight="bold",color="black")
-    row=0
-    for j,(family,modes,labels) in enumerate(groups):
-        frame=scores(f"{family.lower()}/all_scores.csv")
-        avgs, devs = zip(*[summary(run(frame,mode)) for mode in modes])
-        means=np.array([x.loc[SPLITS,"map5095"].values for x in avgs])
-        sds=np.array([x.loc[SPLITS,"map5095"].values for x in devs])
-        center=row+(len(modes)-1)/2
-        ax.plot([-2,-2],[row-.38,row+len(modes)-.62],color=[BLUE,TEAL,ORANGE][j],
-                lw=1.9,solid_capstyle="butt")
-        ax.text(-1.68,center,family,ha="center",va="center")
-        for i,label in enumerate(labels):
-            ax.text(-.595,row+i,label,ha="right",va="center")
-            for k,v in enumerate(means[i]):
-                strength=.055+.48*(v-15)/45
-                cell(ax,k,row+i,f"{v:.2f} ± {sds[i,k]:.2f}",BLUE,strength)
-        row += len(modes)+.18
+    fig, ax, label, rule = sheet(248)
+    # Shared horizontal coordinates within a column. The endpoints cover
+    # the complete mean +/- one sample SD intervals with no clipping.
+    limits = [(53, 58), (36, 42), (16, 24), (18, 26)]
+    label(3, 11, "Family", True, "left")
+    label(48, 11, "Control", True, "left")
+    for k, name in enumerate(TITLES):
+        x = 105 + 97*k
+        label(x+45, 11, name, True)
+        lo, hi = limits[k]
+        for t in (0, .5, 1):
+            xx = x+2+42*t
+            ax.plot([xx,xx], [23,226], color=GRID, lw=.42, zorder=0)
+        rule(x+2, x+44, 226, SLATE)
+        label(x+2, 237, str(lo))
+        label(x+44, 237, str(hi))
+    rule(2, 489, 21, SLATE, .7)
+    row_y = 30
+    for j, (family, modes, labels) in enumerate(groups):
+        frame = scores(f"{family.lower()}/all_scores.csv")
+        label(3, row_y, family, align="left")
+        for mode, name in zip(modes, labels):
+            label(48, row_y, name, align="left")
+            avg, dev = summary(run(frame, mode))
+            for k, sp in enumerate(SPLITS):
+                x = 105 + 97*k
+                lo, hi = limits[k]
+                m, sd = avg.at[sp, "map5095"], dev.at[sp, "map5095"]
+                assert lo <= m-sd <= m+sd <= hi, (sp, mode, m, sd)
+                centre = x+2+42*(m-lo)/(hi-lo)
+                radius = 42*sd/(hi-lo)
+                rule(centre-radius, centre+radius, row_y, "#748F9F", 1.05)
+                ax.plot(centre, row_y, "o", ms=3.7, mec="white", mew=.38, mfc=BLUE)
+                label(x+71, row_y, f"{m:.2f} ± {sd:.2f}")
+            row_y += 14
+        if j < len(groups)-1:
+            rule(2, 489, row_y-5)
+            row_y += 4
     save(fig,"exp_mechanism_matrix_v3")
 
 

@@ -58,6 +58,7 @@ LABELS = {
     "Server scores (%)": "服务器评测结果 (%)",
     "Precision at IoU 0.50 (%)": "IoU 为 0.50 时的精确率 (%)",
     "Recall (%)": "召回率 (%)", "Score curves (%)": "置信度与检测指标 (%)",
+    "GT": "个标注", "pred.": "个预测",
     "Confidence": "置信度", "Annotation": "标注框", "Prediction": "预测框",
 }
 

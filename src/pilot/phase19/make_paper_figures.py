@@ -87,7 +87,7 @@ sel=np.array(boxes[0],float); cx=(sel[0]+sel[2])/2; cy=(sel[1]+sel[3])/2; bw=sel
 fig,axs=plt.subplots(1,5,figsize=(18,4.1),gridspec_kw={'width_ratios':[1.2,1,1,1,1]})
 ax=axs[0]; ax.imshow(vis,cmap='gray',vmin=0,vmax=1)
 for b in boxes: ax.add_patch(Rectangle((b[0],b[1]),b[2]-b[0],b[3]-b[1],fill=False,edgecolor='#66B2FF',linewidth=.8))
-ax.add_patch(Rectangle((sel[0],sel[1]),bw,bh,fill=False,edgecolor=RED,linewidth=2.2)); ax.set_title('DSSDD scene 000054\n23 labelled ships'); ax.axis('off')
+ax.add_patch(Rectangle((sel[0],sel[1]),bw,bh,fill=False,edgecolor=RED,linewidth=2.2)); ax.set_title('DSSDD scene\n23 labelled ships'); ax.axis('off')
 # disjoint ref blocks
 for dx,dy in [(-80,-80),(70,-70),(-85,60),(80,70)]:
  x=np.clip(cx+dx,8,248); y=np.clip(cy+dy,8,248); ax.add_patch(Rectangle((x-5,y-5),10,10,fill=False,edgecolor=GREEN,linewidth=1.7))

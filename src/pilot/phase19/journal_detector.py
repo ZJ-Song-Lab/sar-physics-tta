@@ -233,7 +233,10 @@ def gt_boxes(z, file, size):
 
 
 def cases(out, tr, replayed):
-    ids = ["000359", "000729", "000749", "001159"]
+    # Preserve the four examples from the frozen, sorted diagnostic split.
+    ordered = sorted(replayed["samples"])
+    assert len(ordered) == 46
+    ids = [ordered[k] for k in (17, 22, 25, 45)]
     fig = plt.figure(figsize=(WIDTH, 2.98))
     with ZipFile(SUBSET) as z:
         for i, sid in enumerate(ids):
@@ -247,7 +250,7 @@ def cases(out, tr, replayed):
             assert len(target) == pred["annotations"]
             det = [box for box, score in zip(pred["boxes_xyxy"], pred["confidence"]) if score >= DISPLAY]
             x0 = .018 + i * 1.712
-            fig.text((x0 + .824) / WIDTH, .945, f"({chr(97 + i)})  {sid}",
+            fig.text((x0 + .824) / WIDTH, .945, f"({chr(97 + i)})  {len(target)} {tr('GT')}  /  {len(det)} {tr('pred.')}",
                      fontsize=10, color="black", weight="bold", ha="center", va="center")
             for j, (boxes, color) in enumerate(((target, ORANGE), (det, TEAL))):
                 ax = fig.add_axes((x0/WIDTH, (1.51-1.215*j)/2.98, 1.648/WIDTH, 1.17/2.98))

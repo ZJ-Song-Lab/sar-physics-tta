@@ -150,7 +150,7 @@ axs[1].set_title('Fixed evaluation controls',weight='bold'); save(fig,'exp_datas
 
 # 5. actual intermediate pipeline
 fig,axs=plt.subplots(2,4,figsize=(16,8),facecolor='white'); fig.suptitle('Concrete DSSDD intermediate process used to form calibrated views',fontsize=17,weight='bold',color=NAVY)
-axs=axs.ravel(); overlay_scene(axs[0],vis,boxes,0,'1  scene + labels',refs); axs[0].text(.02,.03,'000054 • 23 ships',transform=axs[0].transAxes,color='white',fontsize=8,bbox=dict(facecolor='black',alpha=.55,pad=2)); c,_,_=chip(vis,sel,32); axs[1].imshow(c,cmap='gray'); axs[1].add_patch(Rectangle((32-(sel[2]-sel[0])/2,32-(sel[3]-sel[1])/2),sel[2]-sel[0],sel[3]-sel[1],fill=False,edgecolor=RED,linewidth=2)); axs[1].add_patch(Rectangle((8,8),48,48,fill=False,edgecolor=GREEN,linestyle='--',linewidth=1.5)); axs[1].set_title('2  64×64 chip + ring',weight='bold'); axs[1].axis('off');
+axs=axs.ravel(); overlay_scene(axs[0],vis,boxes,0,'1  scene + labels',refs); axs[0].text(.02,.03,'DSSDD • 23 ships',transform=axs[0].transAxes,color='white',fontsize=8,bbox=dict(facecolor='black',alpha=.55,pad=2)); c,_,_=chip(vis,sel,32); axs[1].imshow(c,cmap='gray'); axs[1].add_patch(Rectangle((32-(sel[2]-sel[0])/2,32-(sel[3]-sel[1])/2),sel[2]-sel[0],sel[3]-sel[1],fill=False,edgecolor=RED,linewidth=2)); axs[1].add_patch(Rectangle((8,8),48,48,fill=False,edgecolor=GREEN,linestyle='--',linewidth=1.5)); axs[1].set_title('2  64×64 chip + ring',weight='bold'); axs[1].axis('off');
 # refs crop
 refcrop=vis[max(0,int(cy-100)):min(vis.shape[0],int(cy+100)),max(0,int(cx-100)):min(vis.shape[1],int(cx+100))]; axs[2].imshow(refcrop,cmap='gray'); axs[2].set_title('3  disjoint reference region',weight='bold'); axs[2].axis('off')
 # channels
