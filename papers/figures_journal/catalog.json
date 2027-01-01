@@ -1,0 +1,178 @@
+[
+  {
+    "figure": 1,
+    "stem": "method_architecture_v2",
+    "title": "参考条件下的舰船框精修架构",
+    "zh": "以真实候选框分出切片和场景参考两条路径。在中间放大共享增益与偏移网格，在右侧叠放预测框、突出均值框。底部展开冻结轴向网络。",
+    "caption": "From a fixed proposal to the mean box. The chip and ring share a gain within each polarization. The grid encodes the log shifts. Each cell uses the same axial refiner, expanded below. The orange output is the coordinate mean of all 25 boxes. The score and rank are inherited from the proposal.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / phase15/additional.py"
+  },
+  {
+    "figure": 2,
+    "stem": "method_geometry_v2",
+    "title": "场景参考网格与局部采样几何",
+    "zh": "在原始 SAR 场景中画出 8×8 网格和两倍采样窗，用虚线接到切片放大图。区分外五像素环带和候选框，右侧按极化显示入选参考块的幅度频数。",
+    "caption": "Reference geometry for DSSDD 000246. The white dashed window encloses the orange proposal. Four grid cells are excluded. The remaining 60 blocks supply the scene medians. The local background uses 540 ring samples on the resampled chip. Frequencies refer to block medians from the stored amplitude codes.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / build_refs.py"
+  },
+  {
+    "figure": 3,
+    "stem": "method_physics_encoding_v2",
+    "title": "双极化幅度编码与八通道张量",
+    "zh": "并列 VV 与 VH 切片。上下两路共用增益，取对数后相减并生成有界响应。按代码中真实排列顺序展示八张中心视图通道图。",
+    "caption": "Dual-polarization encoding at \\(q=z=0\\). The two gain values are shared across the chip and ring within their respective channels. The lower strip shows the actual network input. Display limits are \\([-4.5,3.5]\\) for shifted log amplitudes, \\([-3,3]\\) for deviations and \\([0,1]\\) for bounded responses.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / common.py"
+  },
+  {
+    "figure": 4,
+    "stem": "exp_dataset_protocol_v2",
+    "title": "数据划分与配对计分",
+    "zh": "左栏给出三个源域分区的样本量，中部从同一组 DSSDD 图像分出原候选和重缩放候选，右栏画出先在种子内平均、再跨种子平均的顺序。",
+    "caption": "Image partitions and scoring order. The two DSSDD conditions share all 380 images and annotations. The two chips show the highest-scoring VV box from each source on the same window of image 000246, seed 3407. Panel (c) works through the external centre-view AP50:95 using unrounded values.",
+    "source": "refs.npz / tta/all_scores.csv / phase15/external_cache/rescaled.npz"
+  },
+  {
+    "figure": 5,
+    "stem": "exp_integrity_audit_v2",
+    "title": "候选框筛选数量与占比",
+    "zh": "对齐呈现各划分中 VV、VH 两套候选框的入选数量及占正得分候选的比例。下方仅给出入选数、无效替换及参考区回退的审计计数。",
+    "caption": "Proposal selection across five seeds. Panel (a) counts selected instances. Panel (b) divides each count by all positive-score candidates in that stream. The coordinate checks and scene-reference fallback counts cover all five aggregation rules.",
+    "source": "audit_{new,blind,external,rescaled}.csv / tta/all_scores.csv"
+  },
+  {
+    "figure": 6,
+    "stem": "exp_intermediate_pipeline_v2",
+    "title": "固定候选框的五个增益视图",
+    "zh": "按五个 z 值对齐 VV 对数幅度、VH 对数幅度和反演定位框。中间列浅青强调中心视图，每行同一色阶，最后一行的背景不变。",
+    "caption": "Five of the 25 views at \\(q=0\\). Rows one and two use the common log-amplitude interval \\([0,8]\\). The gain is for VV. Orange boxes are individual predictions. Widths are in chip pixels.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt"
+  },
+  {
+    "figure": 7,
+    "stem": "exp_axial_features",
+    "title": "冻结网络的中间特征",
+    "zh": "从同一候选框的中心视图导出五层真实特征，显示逐像素通道均方根。下排展示四张轴向池化矩阵及解码框。",
+    "caption": "Centre-view activations for the same chip. The upper maps give root-mean-square activation across channels, normalized to the maximum of each stage for display. The four lower matrices retain one spatial coordinate and the 16 projection channels, with a common symmetric colour scale.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt / phase15/additional.py / journal_method.py"
+  },
+  {
+    "figure": 8,
+    "stem": "exp_case_response",
+    "title": "四边坐标响应与均值框",
+    "zh": "分别绘制左上和右下边界随对数偏移变化的配对曲线，右侧叠加中心框和均值框。保留 25 个格点的原始权重。",
+    "caption": "Edge positions in chip coordinates. Repeated shifts coincide for this proposal. The vertical guide marks zero shift. The centre prediction and 25-view mean are overlaid in teal and orange, respectively.",
+    "source": "journal_case.py / reference.py / tta.py / DSSDD 000246 / nobin_3407.pt"
+  },
+  {
+    "figure": 9,
+    "stem": "exp_radiometric_controls_v2",
+    "title": "七组辐射对照",
+    "zh": "两面板分别对比 AP75 与 AP50:95，用相连的两点表示同一训练或输入规则在两套候选下的分数。",
+    "caption": "DSSDD scores for seven input and training controls. Each segment connects the two proposal sources for one control. Each endpoint averages five within-seed stream means.",
+    "source": "all_scores.csv / sensor/all_scores.csv"
+  },
+  {
+    "figure": 10,
+    "stem": "exp_tta_scores_v2",
+    "title": "中心视图与均值框的配对差异",
+    "zh": "横向配对差值图，按 AP50、AP75、AP50:95 分面。竖线标零，误差线用五种子差值的样本标准差。",
+    "caption": "Change from the centre view to the 25-view mean. Each point averages five paired changes. Whiskers span one sample standard deviation across seeds. Vertical lines mark zero.",
+    "source": "tta/all_scores.csv / tta/averages.csv"
+  },
+  {
+    "figure": 11,
+    "stem": "exp_seed_stability_v3",
+    "title": "不同种子的变化幅度",
+    "zh": "三个指标并列，横轴逐个标出五个种子，突出两种 DSSDD 候选条件的配对分数变化和零线。",
+    "caption": "Seed-level changes on DSSDD. The mean and centre rules share a checkpoint and proposal list for each seed and stream. Positive values favour the 25-view mean.",
+    "source": "tta/all_scores.csv / tta/averages.csv"
+  },
+  {
+    "figure": 12,
+    "stem": "exp_pair_distribution_v3",
+    "title": "两套候选流的分数分布",
+    "zh": "为每个指标展示中心视图与均值框的箱线图。两种符号区分 VV 和 VH 候选流，保留十个原始观测点。",
+    "caption": "Individual stream scores on DSSDD. Boxes show the interquartile range and median. Whiskers extend to the most extreme observations within 1.5 interquartile ranges. Symbols identify all five seed values from each stream.",
+    "source": "tta/all_scores.csv / tta/averages.csv"
+  },
+  {
+    "figure": 13,
+    "stem": "exp_view_count_v2",
+    "title": "视图范围与数量消融",
+    "zh": "四个分面分别画四个划分的 AP50:95 响应，横轴按类别排列 1、3、9、25 视图，各自纵轴范围在图注中说明。",
+    "caption": "AP50:95 for the four grids. Horizontal positions are categorical. Each panel has its own vertical range. Three views give the highest mean on new, one on blind and 25 on both DSSDD conditions.",
+    "source": "tta/ablate.csv / tta_ablate.py"
+  },
+  {
+    "figure": 14,
+    "stem": "exp_view_efficiency_v3",
+    "title": "扩展视图带来的边际增益",
+    "zh": "配对呈现相邻配置之间的 AP50:95 增益和除以新增前向计算次数后的增益。原候选与重缩放分别编码。",
+    "caption": "Adjacent changes in AP50:95 on DSSDD. The left panel reports the total change between successive grids. The right panel divides by the number of added refiner evaluations.",
+    "source": "tta/ablate.csv / tta_ablate.py"
+  },
+  {
+    "figure": 15,
+    "stem": "exp_inference_cost_v2",
+    "title": "偏移组合及重复计算",
+    "zh": "依照代码构造 5×5 的 q 与 z 相加矩阵，再用频数分布和堆叠柱分解不同偏移与重复偏移的次数。",
+    "caption": "Shifts and evaluation counts. A grid cell gives \\(q+z\\). The 1-, 3-, 9- and 25-view grids have 1, 3, 7 and 13 distinct nominal shifts, respectively. Repeated cells contribute to the reported means.",
+    "source": "tta/ablate.csv / tta_ablate.py / tta.py"
+  },
+  {
+    "figure": 16,
+    "stem": "exp_quantization_v2",
+    "title": "像素精度与环带分母的交叉干预",
+    "zh": "分开表示像素源和重估环带源的浮点或量化组合。两组交互折线与三个检查点的交互差值并排。",
+    "caption": "Crossed precision intervention. The first two panels use the \\texttt{ideal} checkpoint. The last compares the interaction for three checkpoints. The background is re-estimated from the selected ring source in each condition.",
+    "source": "swap.csv / swap_effects.csv / swap.py"
+  },
+  {
+    "figure": 17,
+    "stem": "exp_residual_v2",
+    "title": "两种零初始化残差头",
+    "zh": "按四个数据条件并列物理残差与边界残差。三张子图共用零点基准，观察各 IoU 指标变化。",
+    "caption": "Physical and boundary residuals relative to the unmodified centre view. Changes are paired by proposal stream and seed. The baseline is the same scene-reference input for both heads.",
+    "source": "phys/residual_scores.csv / edge/scores.csv / tta/all_scores.csv"
+  },
+  {
+    "figure": 18,
+    "stem": "exp_sensor_matrix_v3",
+    "title": "传感器量化与环带校正",
+    "zh": "并列条件校正与全部校正两张矩阵，行对应四种采样和量化操作，列对应四个评估条件。",
+    "caption": "AP50:95 for the four sensor controls. The conditional path retains the original input inside the fitted range. The second path applies local correction to every selected proposal.",
+    "source": "sensor/all_scores.csv / sensor.py / probe.py"
+  },
+  {
+    "figure": 19,
+    "stem": "exp_mechanism_matrix_v3",
+    "title": "分组机制对照",
+    "zh": "以细色线划分因素、耦合和网格干预三组。每个单元保留五种子的均值和样本标准差，避免跨组排名。",
+    "caption": "Factor, coupling and lattice controls with conditional correction. Cells give mean AP50:95 and sample standard deviation over five seeds after averaging VV and VH. Darker cells indicate higher mean AP50:95 on a common scale.",
+    "source": "factor/all_scores.csv / coupling/all_scores.csv / lattice/all_scores.csv"
+  },
+  {
+    "figure": 20,
+    "stem": "exp_detector_training_v2",
+    "title": "附录 · SSDD 训练流程诊断",
+    "zh": "分三栏绘制未平滑逐轮损失、验证精确率与召回率、验证 AP。训练和验证图像有重叠，本图仅用于流程检查。",
+    "caption": "SSDD workflow diagnostic. Unsmoothed training losses, validation precision and recall, and validation AP from the 50-epoch server log. The training and validation directories overlap.",
+    "source": "server_sota/yolo11s_ssdd-6_results.csv"
+  },
+  {
+    "figure": 21,
+    "stem": "exp_detector_test_v2",
+    "title": "附录 · 服务器结果与本机重放",
+    "zh": "左栏标出服务器的四项记录，右两栏为同一权重在 CPU 上重放的 PR 曲线与阈值曲线。该子集有图像重叠。",
+    "caption": "Server metrics (a) and CPU replay curves (b,c) for the same 46 SSDD images.",
+    "source": "server_sota / detector_cpu.json / detector_split_overlap.json"
+  },
+  {
+    "figure": 22,
+    "stem": "exp_detector_cases",
+    "title": "附录 · SSDD 标注与重放预测",
+    "zh": "四列为四幅真实 SAR 场景。上排用橙色画标注外接矩形，下排青绿画达到 0.25 的检测框。保留漏检和额外框。",
+    "caption": "SSDD annotation envelopes (top) and CPU predictions at confidence 0.25 or higher (bottom).",
+    "source": "ssdd_detector_subset.zip / detector_cpu.json / journal_detector.py"
+  }
+]

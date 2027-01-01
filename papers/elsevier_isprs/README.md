@@ -1,14 +1,6 @@
-# Elsevier CAS double-column manuscript
+# SAR ship box refinement
+The CAS double-column draft contains 22 figures. Figures 1–3 describe the method, 4–19 show the experimental protocol, diagnostic views and quantitative comparisons, and 20–22 document a separate SSDD workflow check.
 
-Target journal: [ISPRS Journal of Photogrammetry and Remote Sensing](https://www.sciencedirect.com/journal/isprs-journal-of-photogrammetry-and-remote-sensing).
+Compile twice with pdfLaTeX from this directory. The compiled paper uses English figures with embedded Times New Roman at 9 and 10 pt. Chinese artwork uses SimSun and SimHei for Chinese text.
 
-Compile with the bundled CAS files from this directory. The source uses the figures in `../figures`.
-
-```powershell
-pdflatex -interaction=nonstopmode -halt-on-error main.tex
-pdflatex -interaction=nonstopmode -halt-on-error main.tex
-```
-
-The author and correspondence email remain explicit placeholders and must be replaced before submission.
-
-The manuscript uses three method figures and sixteen experiment figures from the v3 figure bundle. The exploratory cross-protocol diagnostic is retained in the bundle and excluded from main-text claims.
+The author and affiliation are inherited draft fields. Confirm them, add contact details and complete the reference list before submission. The SSDD archive contains overlapping training and validation images. Its diagnostic scores do not measure independent generalization.

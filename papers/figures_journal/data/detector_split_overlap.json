@@ -1,0 +1,26 @@
+{
+  "archive_sha256": "b297812a0c7fec188c89a23d3730f5ad86bd557f3b7b3c8e7cca20f24e01d44f",
+  "train": {
+    "images": 1160,
+    "unique": 1135,
+    "labels": 928,
+    "rows": 2041
+  },
+  "val": {
+    "images": 232,
+    "unique": 232,
+    "labels": 232,
+    "rows": 546
+  },
+  "test": {
+    "images": 46,
+    "unique": 46,
+    "labels": 46,
+    "rows": 172
+  },
+  "val_in_train": 232,
+  "test_in_train": 46,
+  "test_in_val": 46,
+  "val_labeled_in_train": 12,
+  "test_labeled_in_train": 4
+}

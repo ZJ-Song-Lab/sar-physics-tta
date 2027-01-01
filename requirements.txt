@@ -6,3 +6,4 @@ tifffile
 Pillow
 torch
 torchvision
+PyMuPDF
